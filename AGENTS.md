@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | `hotspot/` | قالب RouterOS الفعلي (HTML/CSS/JS/خطوط محلية) | بدون build، بدون مدير حزم |
 | `dashboard/` | لوحة التحكم المحلية | React + Vite + TypeScript + Tailwind + Zustand + React Router |
+| `dashboard/server/` | خادم الحفظ المحلي وواجهة `/api/state` | Node.js، بلا اعتماديات إضافية |
+| `dashboard/data/` | ملف القوالب المحلي `templates.json` — **مستثنى من Git** | JSON |
 | `backup/hotspot-original/` | نسخة ما قبل التعديل (24 ملفاً، متحقق منها بـ SHA-256) | للاستعادة فقط |
 | `docs/` | توثيق التنظيم والتحليل وتعديلات القالب والتقرير النهائي | Markdown |
 
@@ -111,32 +113,52 @@ Get-ChildItem hotspot -Recurse -Include *.html,*.json | ForEach-Object {
 
 ```powershell
 npm install       # مرة واحدة
-npm run dev       # تطوير على http://localhost:5173
+npm run dev       # تطوير على http://localhost:5173 (يوفّر /api/state)
 npm run typecheck # tsc --noEmit
 npm run build     # typecheck + بناء إلى dist/ بمسار base: "./"
-npm run preview   # معاينة البناء الإنتاجي
+npm start         # تقديم dist + /api/state على http://127.0.0.1:4173
+npm run preview   # معاينة البناء الإنتاجي (قد لا توفّر واجهة الحفظ)
 ```
+
+`npm run dev` و`npm start` يستخدمان المنفذ 5173 و4173 على الترتيب، ويمكن تغيير منفذ الإنتاج بمتغير `PORT`. لا تشغّل نسختين من اللوحة على منفذين مختلفين في الوقت نفسه: كلتاهما تكتب في `dashboard/data/templates.json` نفسه وستتغلب إحداهما على الأخرى.
 
 أهم الملفات:
 
 | الملف | الدور |
 | --- | --- |
-| `src/types/config.ts` | نوع `HotspotConfig` المطابق لعقد `config.js` (نسخة 2) |
+| `src/types/config.ts` | نوع `HotspotConfig` المطابق لعقد `config.js` (نسخة 2)، و`SavedTemplate`، و`DashboardFileState` |
 | `src/lib/config.ts` | قراءة الافتراضيات من `hotspot/config.js` عبر تنفيذه في `window` وهمي، ودمج عميق آمن |
-| `src/lib/store.ts` | مخزن Zustand مع `persist` تحت المفتاح `fikrsoft-hotspot-dashboard-v2` (إصدار `2`)، ويحمل مصفوفة `templates` للقوالب المحفوظة و`activeTemplateId` للقالب المفتوح |
+| `src/lib/store.ts` | مخزن Zustand مع `persist` تحت المفتاح `fikrsoft-hotspot-dashboard-v2` (إصدار `2`) كنسخة قراءة/احتياط، و`revision` يزداد مع كل تغيير، و`hydrateFromFile` |
+| `src/lib/fileStore.ts` | عميل `/api/state`: قراءة، كتابة، و`sendBeacon` عند إغلاق الصفحة |
+| `src/lib/fileSync.ts` | المزامنة التلقائية: تحميل الملف عند الإقلاع، ترحيل `localStorage` القديم، حفظ مؤجل 600ms، و`saveNow()` |
+| `server/templateStore.mjs` | قراءة/كتابة `data/templates.json` بكتابة ذرّية وتحقق من شكل الحالة |
+| `server/index.mjs` | خادم الإنتاج: يخدم `dist` وواجهة الحفظ معاً |
+| `data/templates.json` | المصدر الأساسي للقوالب والقالب النشط والمسودة (لا يُرفع إلى Git) |
 | `src/lib/preview.ts` | محاكاة توجيهات RouterOS، تضمين CSS/الصور/الخطوط (`?inline`) وبناء `srcDoc` مع حارس معاينة |
 | `src/lib/templateFiles.ts` | تحميل ملفات القالب الخام عبر `?raw`، والملفات الثنائية (WOFF2/ICO) عبر `?url` مع `binaryTemplatePaths()`/`templateFileCount()` |
 | `src/lib/exporters.ts` | توليد `config.js` وبناء ZIP كامل عبر JSZip |
 | `src/components/LivePreview.tsx` | معاينة حية مع مبدّل صفحات وأحجام هاتف/تابلت/سطح مكتب |
 | `src/pages/*` | 16 صفحة تحرير (عام، دخول، حالة، خروج، رسائل، أسعار، متاجر، سرعات، محفظة، **إعلانات، حركات، إظهار/إخفاء**، ثيم، **القوالب المعدّلة**، تصدير، لوحة المعلومات) |
 
-### قواعد القوالب المحفوظة (`src/pages/TemplatesPage.tsx`)
+### قواعد حفظ القوالب (`fileSync.ts` + `templateStore.mjs`)
 
-- كل قالب كائن `SavedTemplate` يحتوي `id` و`name` و`createdAt` و`updatedAt` و`config` كاملاً، ويُخزَّن داخل `templates` في نفس مفتاح `persist`.
-- عند فتح قالب يصبح `activeTemplateId` نشطاً، وكل استدعاء لـ `update` ينسخ الإعدادات الجديدة داخل القالب تلقائياً؛ لا حاجة لحفظ يدوي ولا تبدأ من الصفر.
-- `reset()` (زر استعادة) يفصل القالب النشط ولا يمسّ القوالب المحفوظة، حتى لا تُمسح نسخة المستخدم بالخطأ.
-- عمليات إعادة التسمية/النسخ/الحذف/التحديث من الحالي كلها داخل المخزن، والصفحة تعرضها كبطاقات مع معاينة ألوان مصغّرة.
-- إذا امتلأت مساحة `localStorage` (بسبب صور Data URL) يمنع `safeStorage` كسر اللوحة ويُطلق حدث `fikrsoft-storage-full` لعرض تنبيه.
+- المصدر الأساسي هو `dashboard/data/templates.json` بالشكل `{ schemaVersion, updatedAt, activeTemplateId, templates, draft }`. `draft` يُكتب فقط عندما لا يوجد قالب نشط، لتجنّب تكرار الإعدادات مرتين.
+- `localStorage` نسخة قراءة/احتياط فقط؛ لا تعتمد عليه وحده ولا تحذفه من `persist` لأنه يسرّع الإقلاع ويحمي من فتح اللوحة بلا خادم.
+- عند أول تشغيل (ملف غير موجود) تُرحَّل أي قوالب موجودة في `localStorage` تلقائياً إلى الملف، ثم يصبح الملف هو المرجع.
+- كل تعديل يرفع `revision`، ويجدول `fileSync` كتابة بعد 600ms. `saveNow()` تُستخدم عند التصدير وزر الحفظ. عند إغلاق الصفحة يُرسَل `sendBeacon` بآخر حالة.
+- الكتابة على الخادم ذرّية (ملف مؤقت ثم استبدال) مع حد أقصى 80MB للطلب لاستيعاب صور الإعلانات Data URL.
+- إن كان الملف تالفاً (JSON غير صالح) يعيد الخادم خطأً واضحاً ولا يكتب فوقه.
+- عند فتح اللوحة بلا خادم حفظ: يظهر تنبيه «حفظ الملف غير متاح»، ويبقى `localStorage` يعمل مؤقتاً، ولا تُعطَّل بقية الوظائف.
+- إن عاد الملف بلا `activeTemplateId` وكانت `draft` مطابقة تماماً لأحد القوالب، يُعاد ربطها بالقالب الأحدث تلقائياً ويُثبَّت الربط في الملف. هذا يعالج الجلسات التي فقدت الربط ولا يغيّر أي بيانات.
+
+### قواعد صفحة القوالب (`src/pages/TemplatesPage.tsx`)
+
+- كل قالب كائن `SavedTemplate` يحتوي `id` و`name` و`createdAt` و`updatedAt` و`config` كاملاً، ويُخزَّن داخل `templates` في الملف.
+- عند فتح قالب يصبح `activeTemplateId` نشطاً، وكل استدعاء لـ `update` ينسخ الإعدادات الجديدة داخل القالب تلقائياً؛ لا حاجة لحفظ يدوي.
+- `reset()` (زر «قالب جديد فارغ») يفصل القالب النشط ولا يمسّ القوالب المحفوظة، ويبدأ مسودة جديدة تُحفظ في `draft`.
+- الصفحة تعرض: فتح/متابعة، حفظ باسم، إعادة تسمية، حذف، وبدء مسودة جديدة. لا توجد عمليات «نسخ» أو «تحديث من الحالي» لأن كل تعديل يُحدَّث مباشرة.
+- حذف القالب النشط يفصل الربط ويُبقي الإعدادات الحالية كمسودة، فلا تضيع تعديلات المستخدم.
+- عند امتلاء `localStorage` بسبب صور Data URL لا تُكسر اللوحة، ويُكتم تنبيه المتصفح عندما يكون حفظ الملف مفعّلاً لأن الملف هو المرجع.
 
 ### قواعد المعاينة
 
@@ -193,6 +215,29 @@ Set-Location dashboard
 npm run typecheck
 npm run build
 ```
+
+فحص ملف القوالب (من جذر المشروع، بعد تشغيل اللوحة مرة واحدة على الأقل):
+
+```powershell
+@'
+const fs = require("fs");
+const file = "dashboard/data/templates.json";
+if (!fs.existsSync(file)) {
+  console.log("لا يوجد ملف قوالب بعد — طبيعي قبل أول تشغيل");
+  process.exit(0);
+}
+const state = JSON.parse(fs.readFileSync(file, "utf8"));
+const ok =
+  state.activeTemplateId === null ||
+  state.templates.some((template) => template.id === state.activeTemplateId);
+console.log(ok ? "templates.json صالح" : "activeTemplateId لا يطابق أي قالب");
+process.exit(ok ? 0 : 1);
+'@ | node -
+```
+
+- افتح اللوحة عبر `npm run dev`، أنشئ قالباً، عدّل حقلاً، ثم أعد تحميل الصفحة وتحقق من بقاء القالب والقيمة.
+- امسح `localStorage` من أدوات المتصفح وأعد التحميل: يجب أن تظهر القوالب من `templates.json` وحدها.
+- لا تشغّل نسختي لوحة على منفذين مختلفين أثناء الاختبار لأنهما تكتبان الملف نفسه.
 
 - فتح القالب مباشرة في المتصفح سيُظهر نص `$(...)` الخام — هذا متوقع وليس خطأً يجب إصلاحه.
 - تحقق من أن كل `$(if …)` له `$(endif)` مطابق، ومن بقاء روابط الأصول والمسارات نسبية.

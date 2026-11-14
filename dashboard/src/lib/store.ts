@@ -1,6 +1,14 @@
 import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
-import type { HotspotConfig, SavedTemplate } from "../types/config";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
+import type {
+  DashboardFileState,
+  HotspotConfig,
+  SavedTemplate,
+} from "../types/config";
 import {
   cloneConfig,
   createDefaultConfig,
@@ -8,24 +16,48 @@ import {
   setByPath,
 } from "./config";
 
+export type StorageMode = "loading" | "file" | "local";
+
 interface DashboardState {
   config: HotspotConfig;
   lastSaved: number | null;
   templates: SavedTemplate[];
   activeTemplateId: string | null;
+
+  /** يزداد مع كل تغيير حقيقي، ليستخدمه fileSync بدل مقارنة JSON كاملة. */
+  revision: number;
+
+  /** حالة الحفظ في ملف dashboard/data/templates.json (لا تُحفظ في المتصفح). */
+  storageMode: StorageMode;
+  storageMessage: string | null;
+  lastFileSave: number | null;
+
   update: (path: string, value: unknown) => void;
   reset: () => void;
   markSaved: () => void;
   createTemplate: (name: string) => string | null;
   loadTemplate: (id: string) => boolean;
-  updateTemplateFromCurrent: (id: string) => boolean;
   renameTemplate: (id: string, name: string) => void;
-  duplicateTemplate: (id: string) => string | null;
   deleteTemplate: (id: string) => void;
-  detachTemplate: () => void;
+  hydrateFromFile: (file: DashboardFileState) => void;
+  setStorageStatus: (
+    mode: StorageMode,
+    lastFileSave?: number | null,
+    message?: string | null,
+  ) => void;
 }
 
 const STORAGE_KEY = "fikrsoft-hotspot-dashboard-v2";
+
+/**
+ * عند نجاح الحفظ في الملف، لا نزعج المستخدم برسالة امتلاء localStorage
+ * لأن الملف هو المصدر الأساسي. يبقى التخزين المحلي نسخة احتياطية للقراءة.
+ */
+let filePersistenceActive = false;
+
+export function setFilePersistenceActive(active: boolean): void {
+  filePersistenceActive = active;
+}
 
 /**
  * يمنع امتلاء مساحة المتصفح (بسبب صور الإعلانات داخل القوالب) من كسر اللوحة:
@@ -43,6 +75,7 @@ const safeStorage: StateStorage = {
     try {
       window.localStorage.setItem(name, value);
     } catch {
+      if (filePersistenceActive) return;
       try {
         window.dispatchEvent(new Event("fikrsoft-storage-full"));
       } catch {
@@ -102,9 +135,12 @@ export const useConfigStore = create<DashboardState>()(
       lastSaved: null,
       templates: [],
       activeTemplateId: null,
+      revision: 0,
+      storageMode: "loading",
+      storageMessage: null,
+      lastFileSave: null,
 
-      // كل تعديل يُحدِّث القالب النشط تلقائياً، فلا يحتاج المستخدم
-      // إلى حفظ يدوي ولا يفقد التعديلات عند التنقل بين الصفحات.
+      // كل تعديل يُحدِّث القالب النشط تلقائياً، ثم يكتبه fileSync في الملف.
       update: (path, value) =>
         set((state) => {
           const config = setByPath(state.config, path, value);
@@ -115,21 +151,24 @@ export const useConfigStore = create<DashboardState>()(
                   : template,
               )
             : state.templates;
-          return { config, templates };
+          return { config, templates, revision: state.revision + 1 };
         }),
 
       // الاستعادة تبدأ مسودة جديدة مستقلة ولا تمسّ القوالب المحفوظة.
       reset: () =>
-        set({
+        set((state) => ({
           config: createDefaultConfig(),
           lastSaved: Date.now(),
           activeTemplateId: null,
-        }),
+          revision: state.revision + 1,
+        })),
 
       markSaved: () =>
         set((state) => {
           const now = Date.now();
-          if (!state.activeTemplateId) return { lastSaved: now };
+          if (!state.activeTemplateId) {
+            return { lastSaved: now, revision: state.revision + 1 };
+          }
           return {
             lastSaved: now,
             templates: state.templates.map((template) =>
@@ -137,6 +176,7 @@ export const useConfigStore = create<DashboardState>()(
                 ? { ...template, config: state.config, updatedAt: now }
                 : template,
             ),
+            revision: state.revision + 1,
           };
         }),
 
@@ -158,6 +198,7 @@ export const useConfigStore = create<DashboardState>()(
           ],
           activeTemplateId: id,
           lastSaved: now,
+          revision: state.revision + 1,
         }));
         return id;
       },
@@ -165,30 +206,11 @@ export const useConfigStore = create<DashboardState>()(
       loadTemplate: (id) => {
         const template = get().templates.find((item) => item.id === id);
         if (!template) return false;
-        set({
+        set((state) => ({
           config: deepMerge(createDefaultConfig(), cloneConfig(template.config)),
           activeTemplateId: id,
           lastSaved: Date.now(),
-        });
-        return true;
-      },
-
-      updateTemplateFromCurrent: (id) => {
-        const exists = get().templates.some((item) => item.id === id);
-        if (!exists) return false;
-        const now = Date.now();
-        set((state) => ({
-          templates: state.templates.map((template) =>
-            template.id === id
-              ? {
-                  ...template,
-                  config: cloneConfig(state.config),
-                  updatedAt: now,
-                }
-              : template,
-          ),
-          activeTemplateId: id,
-          lastSaved: now,
+          revision: state.revision + 1,
         }));
         return true;
       },
@@ -202,27 +224,8 @@ export const useConfigStore = create<DashboardState>()(
               ? { ...template, name: trimmed, updatedAt: Date.now() }
               : template,
           ),
+          revision: state.revision + 1,
         }));
-      },
-
-      duplicateTemplate: (id) => {
-        const source = get().templates.find((item) => item.id === id);
-        if (!source) return null;
-        const copyId = newTemplateId();
-        const now = Date.now();
-        set((state) => ({
-          templates: [
-            {
-              id: copyId,
-              name: `${source.name} — نسخة`,
-              createdAt: now,
-              updatedAt: now,
-              config: cloneConfig(source.config),
-            },
-            ...state.templates,
-          ],
-        }));
-        return copyId;
       },
 
       deleteTemplate: (id) =>
@@ -230,9 +233,62 @@ export const useConfigStore = create<DashboardState>()(
           templates: state.templates.filter((item) => item.id !== id),
           activeTemplateId:
             state.activeTemplateId === id ? null : state.activeTemplateId,
+          revision: state.revision + 1,
         })),
 
-      detachTemplate: () => set({ activeTemplateId: null }),
+      hydrateFromFile: (file) => {
+        const templates = sanitizeTemplates(file.templates);
+        let activeTemplate =
+          templates.find((template) => template.id === file.activeTemplateId) ??
+          null;
+
+        // جلسة سابقة فقدت ربط القالب النشط لكن المسودة مطابقة تماماً لأحد
+        // القوالب: نعيد الربط به بدل عرض مسودة منفصلة بلا قالب نشط.
+        if (!activeTemplate && file.draft) {
+          const draft = deepMerge(createDefaultConfig(), cloneConfig(file.draft));
+          const draftKey = JSON.stringify(draft);
+          activeTemplate =
+            [...templates]
+              .sort((a, b) => b.updatedAt - a.updatedAt)
+              .find(
+                (template) =>
+                  JSON.stringify(
+                    deepMerge(createDefaultConfig(), cloneConfig(template.config)),
+                  ) === draftKey,
+              ) ?? null;
+        }
+
+        const config = activeTemplate
+          ? deepMerge(createDefaultConfig(), cloneConfig(activeTemplate.config))
+          : file.draft
+            ? deepMerge(createDefaultConfig(), cloneConfig(file.draft))
+            : createDefaultConfig();
+        const savedAt =
+          typeof file.updatedAt === "number" ? file.updatedAt : Date.now();
+
+        set((state) => ({
+          templates,
+          activeTemplateId: activeTemplate ? activeTemplate.id : null,
+          config,
+          lastSaved: savedAt,
+          lastFileSave: savedAt,
+          storageMode: "file",
+          storageMessage: null,
+          revision: state.revision + 1,
+        }));
+      },
+
+      setStorageStatus: (mode, lastFileSave, message = null) =>
+        set((state) => ({
+          storageMode: mode,
+          storageMessage: message,
+          lastFileSave:
+            lastFileSave === undefined ? state.lastFileSave : lastFileSave,
+          lastSaved:
+            mode === "file" && lastFileSave
+              ? lastFileSave
+              : state.lastSaved,
+        })),
     }),
     {
       name: STORAGE_KEY,

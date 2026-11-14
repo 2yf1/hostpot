@@ -365,6 +365,19 @@ export interface SavedTemplate {
   config: HotspotConfig;
 }
 
+/**
+ * شكل ملف dashboard/data/templates.json.
+ * `draft` يُستخدم فقط عندما لا يوجد قالب نشط، لتجنّب تكرار الإعدادات
+ * نفسها مرتين داخل الملف عندما تكون مضمّنة في القالب النشط.
+ */
+export interface DashboardFileState {
+  schemaVersion: number;
+  updatedAt: number;
+  activeTemplateId: string | null;
+  templates: SavedTemplate[];
+  draft: HotspotConfig | null;
+}
+
 export type PreviewPage =
   | "login"
   | "status"

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import {
+  AlertTriangle,
   Check,
-  Copy,
   FolderOpen,
+  HardDrive,
   Layers,
   Moon,
   Pencil,
   Plus,
-  RefreshCw,
   Save,
   Sparkles,
   Sun,
   Trash2,
-  Unlink,
   X,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +20,8 @@ import { useToast } from "../components/Toast";
 import { useActiveTemplate, useConfigStore } from "../lib/store";
 import type { HotspotConfig, SavedTemplate } from "../types/config";
 
-function formatDate(value: number): string {
+function formatDate(value: number | null): string {
+  if (!value) return "—";
   try {
     return new Date(value).toLocaleString("ar-EG", {
       dateStyle: "medium",
@@ -60,10 +60,7 @@ function TemplateThumb({ config }: { config: HotspotConfig }) {
             />
             <span
               className="h-1.5 w-16 rounded-full"
-              style={{
-                background: palette.textPrimary,
-                opacity: 0.75,
-              }}
+              style={{ background: palette.textPrimary, opacity: 0.75 }}
             />
           </div>
           <div className="mt-2 space-y-1">
@@ -102,8 +99,6 @@ function TemplateCard({
   onCancelRename,
   onRename,
   onOpen,
-  onUpdate,
-  onDuplicate,
   onDelete,
 }: {
   template: SavedTemplate;
@@ -115,16 +110,11 @@ function TemplateCard({
   onCancelRename: () => void;
   onRename: () => void;
   onOpen: () => void;
-  onUpdate: () => void;
-  onDuplicate: () => void;
   onDelete: () => void;
 }) {
   const { config } = template;
   const palette =
     config.theme.mode === "light" ? config.theme.light : config.theme.dark;
-  const prices = config.login.prices.items;
-  const stores = config.login.stores.items;
-  const ads = config.ads.items;
   const visibleCount = (items: Array<{ visible: boolean }>) =>
     `${items.filter((item) => item.visible).length}/${items.length}`;
 
@@ -178,7 +168,7 @@ function TemplateCard({
                   {template.name}
                 </h3>
                 <p className="mt-0.5 text-[10px] text-slate-400">
-                  آخر تعديل: {formatDate(template.updatedAt)}
+                  آخر حفظ: {formatDate(template.updatedAt)}
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
@@ -231,19 +221,19 @@ function TemplateCard({
           <div className="rounded-lg bg-slate-50 px-1 py-1.5">
             <p className="text-[9px] text-slate-400">الأسعار</p>
             <p className="text-[11px] font-bold text-slate-700">
-              {visibleCount(prices)}
+              {visibleCount(config.login.prices.items)}
             </p>
           </div>
           <div className="rounded-lg bg-slate-50 px-1 py-1.5">
             <p className="text-[9px] text-slate-400">المتاجر</p>
             <p className="text-[11px] font-bold text-slate-700">
-              {visibleCount(stores)}
+              {visibleCount(config.login.stores.items)}
             </p>
           </div>
           <div className="rounded-lg bg-slate-50 px-1 py-1.5">
             <p className="text-[9px] text-slate-400">الإعلانات</p>
             <p className="text-[11px] font-bold text-slate-700">
-              {visibleCount(ads)}
+              {visibleCount(config.ads.items)}
             </p>
           </div>
         </div>
@@ -260,29 +250,11 @@ function TemplateCard({
           <button
             type="button"
             className="icon-button"
-            title="تحديث القالب من الإعدادات الحالية"
-            aria-label="تحديث القالب من الإعدادات الحالية"
-            onClick={onUpdate}
-          >
-            <RefreshCw className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
             title="إعادة تسمية"
             aria-label="إعادة تسمية"
             onClick={onStartRename}
           >
             <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            title="نسخ القالب"
-            aria-label="نسخ القالب"
-            onClick={onDuplicate}
-          >
-            <Copy className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -304,15 +276,13 @@ export function TemplatesPage() {
   const toast = useToast();
   const templates = useConfigStore((state) => state.templates);
   const activeTemplateId = useConfigStore((state) => state.activeTemplateId);
+  const storageMode = useConfigStore((state) => state.storageMode);
+  const storageMessage = useConfigStore((state) => state.storageMessage);
+  const lastFileSave = useConfigStore((state) => state.lastFileSave);
   const createTemplate = useConfigStore((state) => state.createTemplate);
   const loadTemplate = useConfigStore((state) => state.loadTemplate);
-  const updateTemplateFromCurrent = useConfigStore(
-    (state) => state.updateTemplateFromCurrent,
-  );
   const renameTemplate = useConfigStore((state) => state.renameTemplate);
-  const duplicateTemplate = useConfigStore((state) => state.duplicateTemplate);
   const deleteTemplate = useConfigStore((state) => state.deleteTemplate);
-  const detachTemplate = useConfigStore((state) => state.detachTemplate);
   const reset = useConfigStore((state) => state.reset);
   const activeTemplate = useActiveTemplate();
 
@@ -323,49 +293,31 @@ export function TemplatesPage() {
   const handleCreate = () => {
     const trimmed = newName.trim();
     if (!trimmed) return;
-    if (
-      templates.some(
-        (template) => template.name.trim() === trimmed,
-      )
-    ) {
+    if (templates.some((template) => template.name.trim() === trimmed)) {
       toast("يوجد قالب بنفس الاسم — اختر اسماً آخر للتمييز", "error");
       return;
     }
     const id = createTemplate(trimmed);
     if (!id) return;
     setNewName("");
-    toast(`تم حفظ «${trimmed}» وربطه بالتعديلات الحالية`);
+    toast(`تم حفظ «${trimmed}» في ملف القوالب`);
   };
 
   const handleOpen = (template: SavedTemplate) => {
     if (template.id === activeTemplateId) {
-      toast(`القالب «${template.name}» مفتوح بالفعل — تابع التعديل`);
       navigate("/");
       return;
     }
     if (
       !window.confirm(
-        `سيتم استبدال الإعدادات المعروضة الآن بمحتوى القالب «${template.name}».\nالتعديلات الحالية غير المحفوظة في قالب ستُفقد. هل تريد المتابعة؟`,
+        `سيتم فتح القالب «${template.name}» واستبدال الإعدادات المعروضة الآن.\nمسودتك الحالية محفوظة في ملف القوالب ويمكنك حفظها كقالب مستقل. هل تريد المتابعة؟`,
       )
     ) {
       return;
     }
     if (loadTemplate(template.id)) {
-      toast(`تم فتح «${template.name}» — أي تعديل سيُحفظ فيه تلقائياً`);
+      toast(`تم فتح «${template.name}» — تابع التعديل وسيُحفظ تلقائياً`);
       navigate("/");
-    }
-  };
-
-  const handleUpdate = (template: SavedTemplate) => {
-    if (
-      !window.confirm(
-        `سيتم استبدال محتوى القالب «${template.name}» بالإعدادات المعروضة الآن. هل تريد المتابعة؟`,
-      )
-    ) {
-      return;
-    }
-    if (updateTemplateFromCurrent(template.id)) {
-      toast(`تم تحديث «${template.name}» من الإعدادات الحالية`);
     }
   };
 
@@ -386,15 +338,10 @@ export function TemplatesPage() {
     toast(`تمت إعادة التسمية إلى «${trimmed}»`);
   };
 
-  const handleDuplicate = (template: SavedTemplate) => {
-    const id = duplicateTemplate(template.id);
-    if (id) toast(`تم إنشاء نسخة من «${template.name}»`);
-  };
-
   const handleDelete = (template: SavedTemplate) => {
     if (
       !window.confirm(
-        `سيتم حذف القالب «${template.name}» نهائياً. لا يمكن التراجع. هل تريد الحذف؟`,
+        `سيتم حذف القالب «${template.name}» نهائياً من ملف القوالب. لا يمكن التراجع. هل تريد الحذف؟`,
       )
     ) {
       return;
@@ -403,46 +350,78 @@ export function TemplatesPage() {
     toast(`تم حذف «${template.name}»`);
   };
 
-  const handleDetach = () => {
-    detachTemplate();
-    toast("تم فصل التعديلات الحالية — يمكنك حفظها كقالب جديد لاحقاً");
-  };
-
-  const handleStartFresh = () => {
+  const handleNewDraft = () => {
     if (
       !window.confirm(
-        "سيتم استبدال الإعدادات المعروضة الآن بالإعدادات الافتراضية للقالب، مع الاحتفاظ بكل القوالب المحفوظة. هل تريد المتابعة؟",
+        "سيتم بدء مسودة جديدة بالإعدادات الافتراضية. القوالب المحفوظة في الملف لن تُحذف. هل تريد المتابعة؟",
       )
     ) {
       return;
     }
     reset();
-    toast("بدأت مسودة جديدة بالإعدادات الافتراضية");
+    toast("بدأت مسودة جديدة — عدّلها ثم احفظها باسم القالب");
   };
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="القوالب المعدّلة"
-        description="احفظ كل نسخة من إعداداتك باسم واضح، وارجع إليها لاحقاً لتكمل التعديل من حيث توقفت بدل البدء من جديد."
+        description="قوالبك تُحفظ في ملف على جهازك وتبقى بعد إغلاق المتصفح. افتح أي قالب لتكمل التعديل من حيث توقفت."
       />
+
+      {storageMode === "file" ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+            <HardDrive className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-extrabold text-emerald-800">
+              الحفظ التلقائي في ملف على جهازك مفعّل
+            </p>
+            <p className="mt-0.5 text-[11px] text-emerald-700/80">
+              الملف:{" "}
+              <code dir="ltr" className="font-mono">
+                dashboard/data/templates.json
+              </code>
+              {" — "}
+              آخر حفظ: {formatDate(lastFileSave)}
+            </p>
+          </div>
+          <span className="badge bg-white text-emerald-700">
+            <Check className="h-3 w-3" />
+            محفوظ
+          </span>
+        </div>
+      ) : storageMode === "loading" ? (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] text-slate-500">
+          جارٍ الاتصال بملف القوالب...
+        </div>
+      ) : (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div className="text-[12px] leading-6">
+            <p className="font-extrabold">الحفظ في الملف غير متاح الآن</p>
+            <p>{storageMessage}</p>
+            <p className="mt-1 text-amber-700">
+              شغّل اللوحة من مجلد dashboard بالأمر{" "}
+              <code dir="ltr" className="font-mono">
+                npm run dev
+              </code>{" "}
+              ثم أعد تحميل الصفحة.
+            </p>
+          </div>
+        </div>
+      )}
 
       <SectionCard
         title="القالب النشط"
-        description="القالب المفتوح حالياً تُحدَّث نسخته تلقائياً مع كل تعديل."
+        description="أي تعديل في القالب النشط يُحدَّث في الملف تلقائياً."
         icon={<Layers className="h-4 w-4" />}
         action={
-          activeTemplate ? (
-            <button type="button" className="btn-ghost" onClick={handleDetach}>
-              <Unlink className="h-4 w-4" />
-              فصل التعديلات
-            </button>
-          ) : (
-            <button type="button" className="btn-ghost" onClick={handleStartFresh}>
-              <Sparkles className="h-4 w-4" />
-              بدء من الافتراضي
-            </button>
-          )
+          <button type="button" className="btn-ghost" onClick={handleNewDraft}>
+            <Sparkles className="h-4 w-4" />
+            قالب جديد فارغ
+          </button>
         }
       >
         {activeTemplate ? (
@@ -456,7 +435,7 @@ export function TemplatesPage() {
                   {activeTemplate.name}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  آخر تحديث تلقائي: {formatDate(activeTemplate.updatedAt)}
+                  آخر تحديث في الملف: {formatDate(activeTemplate.updatedAt)}
                 </p>
               </div>
             </div>
@@ -467,15 +446,15 @@ export function TemplatesPage() {
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-[12px] leading-6 text-slate-500">
-            لا يوجد قالب نشط الآن. تعديلاتك الحالية مسودة مستقلة داخل المتصفح —
-            احفظها كقالب باسم واضح للرجوع إليها لاحقاً.
+            لا يوجد قالب نشط الآن. مسودتك الحالية محفوظة في ملف القوالب، ويمكنك
+            حفظها كقالب باسم واضح من الحقل أدناه.
           </div>
         )}
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             className="input"
-            placeholder="اسم القالب — مثال: رمضان 2026 / أزرق داكن"
+            placeholder="اسم القالب — مثال: عميل رمضان / أزرق داكن"
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
             onKeyDown={(event) => {
@@ -493,9 +472,8 @@ export function TemplatesPage() {
           </button>
         </div>
         <p className="text-[11px] leading-5 text-slate-400">
-          الحفظ يشمل كل ما في اللوحة: النصوص، الألوان، الإعلانات، الحركات،
-          الإظهار/الإخفاء، الأسعار، المتاجر والسرعات — كل ذلك داخل هذا المتصفح
-          فقط.
+          الحفظ يشمل النصوص والألوان والإعلانات والحركات والإظهار/الإخفاء
+          والأسعار والمتاجر والسرعات. الملف على جهازك وليس على الراوتر.
         </p>
       </SectionCard>
 
@@ -523,7 +501,7 @@ export function TemplatesPage() {
             </p>
             <p className="mt-1 max-w-md text-[12px] leading-6 text-slate-400">
               عدّل إعدادات القالب كما تحب، ثم اكتب اسماً في الحقل أعلاه واضغط
-              «حفظ كقالب جديد». يمكنك حفظ أكثر من قالب والتبديل بينها في أي وقت.
+              «حفظ كقالب جديد». سيظهر القالب هنا في كل مرة تفتح فيها اللوحة.
             </p>
           </div>
         </div>
@@ -544,8 +522,6 @@ export function TemplatesPage() {
               }}
               onRename={() => handleRename(template)}
               onOpen={() => handleOpen(template)}
-              onUpdate={() => handleUpdate(template)}
-              onDuplicate={() => handleDuplicate(template)}
               onDelete={() => handleDelete(template)}
             />
           ))}

@@ -88,10 +88,13 @@ export function GeneralPage() {
             إصدار الإعدادات: <strong>{config.version}</strong>
           </p>
           <p className="rounded-xl bg-slate-50 px-3 py-2">
-            التخزين: LocalStorage (متصفحك فقط)
+            التخزين: ملف محلي{" "}
+            <code dir="ltr" className="font-mono">
+              data/templates.json
+            </code>
           </p>
           <p className="rounded-xl bg-slate-50 px-3 py-2">
-            المشروع: لوحة تحكم محلية بدون Backend
+            المشروع: لوحة تحكم محلية مع خادم حفظ خفيف
           </p>
         </div>
       </SectionCard>

@@ -1,50 +1,95 @@
 import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   Check,
   ClipboardCopy,
   Download,
   Eye,
   FileCode2,
   FolderArchive,
+  HardDrive,
   Package,
   RefreshCw,
   Save,
   UploadCloud,
 } from "lucide-react";
-import { useConfig, useConfigStore } from "../lib/store";
+import {
+  useActiveTemplate,
+  useConfig,
+  useConfigStore,
+} from "../lib/store";
 import {
   downloadConfigFile,
   downloadPackage,
   generateConfigFile,
   listTemplatePaths,
 } from "../lib/exporters";
+import { saveNow } from "../lib/fileSync";
 import { LivePreview } from "../components/LivePreview";
 import { PageHeader, SectionCard } from "../components/ui";
 import { useToast } from "../components/Toast";
 
 export function ExportPage() {
   const config = useConfig();
-  const markSaved = useConfigStore((state) => state.markSaved);
+  const activeTemplate = useActiveTemplate();
+  const storageMode = useConfigStore((state) => state.storageMode);
+  const storageMessage = useConfigStore((state) => state.storageMessage);
+  const createTemplate = useConfigStore((state) => state.createTemplate);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [templateName, setTemplateName] = useState("");
 
   const configText = useMemo(() => generateConfigFile(config), [config]);
   const files = useMemo(() => listTemplatePaths(), []);
   const configSize = new Blob([configText]).size;
 
-  const handleConfig = () => {
-    downloadConfigFile(config);
-    markSaved();
-    toast("تم تنزيل config.js");
+  /**
+   * قبل أي تصدير: إن لم يكن هناك قالب نشط، ننشئ واحداً باسم العميل،
+   * ثم نثبّت آخر تعديل ونكتبه في dashboard/data/templates.json.
+   */
+  const prepareTemplate = (): boolean => {
+    const state = useConfigStore.getState();
+    if (!state.activeTemplateId) {
+      const base =
+        templateName.trim() || state.config.brand.name.trim() || "قالب جديد";
+      const names = new Set(state.templates.map((template) => template.name));
+      let name = base;
+      let suffix = 2;
+      while (names.has(name)) {
+        name = `${base} (${suffix})`;
+        suffix += 1;
+      }
+      if (!createTemplate(name)) return false;
+    }
+    useConfigStore.getState().markSaved();
+    return true;
+  };
+
+  const handleConfig = async () => {
+    if (!prepareTemplate()) return;
+    const fileSaved = await saveNow();
+    downloadConfigFile(useConfigStore.getState().config);
+    toast(
+      fileSaved
+        ? "تم حفظ القالب في الملف وتنزيل config.js للعميل"
+        : "تم تنزيل config.js — تعذر تحديث ملف القوالب",
+      fileSaved ? "success" : "error",
+    );
   };
 
   const handlePackage = async () => {
+    if (!prepareTemplate()) return;
     try {
       setBusy(true);
-      const result = await downloadPackage(config);
-      markSaved();
-      toast(`تم إنشاء الحزمة (${result.fileCount} ملفاً)`);
+      const fileSaved = await saveNow();
+      const result = await downloadPackage(useConfigStore.getState().config);
+      toast(
+        fileSaved
+          ? `تم حفظ القالب وتنزيل الحزمة (${result.fileCount} ملفاً)`
+          : `تم تنزيل الحزمة (${result.fileCount} ملفاً) — تعذر تحديث ملف القوالب`,
+        fileSaved ? "success" : "error",
+      );
     } catch (error) {
       toast(
         error instanceof Error ? error.message : "تعذر إنشاء الحزمة",
@@ -56,22 +101,101 @@ export function ExportPage() {
   };
 
   const handleCopy = async () => {
+    if (!prepareTemplate()) return;
     try {
-      await navigator.clipboard.writeText(configText);
+      const fileSaved = await saveNow();
+      await navigator.clipboard.writeText(
+        generateConfigFile(useConfigStore.getState().config),
+      );
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-      toast("تم نسخ محتوى config.js");
+      toast(
+        fileSaved
+          ? "تم حفظ القالب ونسخ محتوى config.js"
+          : "تم النسخ — تعذر تحديث ملف القوالب",
+        fileSaved ? "success" : "error",
+      );
     } catch {
       toast("تعذر النسخ من المتصفح", "error");
     }
+  };
+
+  const handleSave = async () => {
+    useConfigStore.getState().markSaved();
+    const fileSaved = await saveNow();
+    toast(
+      fileSaved
+        ? "تم حفظ القالب في ملف القوالب"
+        : "تعذر حفظ ملف القوالب — تحقق من تشغيل اللوحة عبر npm run dev",
+      fileSaved ? "success" : "error",
+    );
   };
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="المعاينة والتصدير"
-        description="أنشئ ملف الإعدادات أو حزمة ZIP كاملة (بما فيها الإعلانات والحركات والخطوط) جاهزة للنقل إلى MikroTik."
+        description="كل تصدير يحفظ القالب أولاً في ملفك المحلي، ثم ينزّل نسخة العميل في Downloads — ملفان منفصلان دائماً."
       />
+
+      <SectionCard
+        title="ملف القوالب المحلي"
+        description="هذا الملف هو المرجع: تعدّل هنا، يُحفظ تلقائياً، وتصدّر نسخة منفصلة للعميل."
+        icon={<HardDrive className="h-4 w-4" />}
+      >
+        {storageMode === "local" ? (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-6 text-amber-800">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <p className="font-extrabold">حفظ القوالب في الملف غير متاح</p>
+              <p>{storageMessage}</p>
+              <p className="mt-1 text-amber-700">
+                شغّل اللوحة عبر{" "}
+                <code dir="ltr" className="font-mono">
+                  npm run dev
+                </code>{" "}
+                ثم أعد تحميل الصفحة. سيعمل التنزيل للعميل في كل الأحوال.
+              </p>
+            </div>
+          </div>
+        ) : activeTemplate ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2.5">
+            <div>
+              <p className="text-[12px] font-extrabold text-slate-800">
+                القالب النشط: {activeTemplate.name}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                سيُحدَّث هذا القالب في{" "}
+                <code dir="ltr" className="font-mono">
+                  data/templates.json
+                </code>{" "}
+                قبل كل تصدير.
+              </p>
+            </div>
+            <span className="badge bg-white text-emerald-700">
+              <Check className="h-3 w-3" />
+              محفوظ تلقائياً
+            </span>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="field-label" htmlFor="export-template-name">
+              اسم القالب/العميل — سيُحفظ في القوالب المعدّلة
+            </label>
+            <input
+              id="export-template-name"
+              className="input"
+              placeholder="مثال: قالب عميل رمضان"
+              value={templateName}
+              onChange={(event) => setTemplateName(event.target.value)}
+            />
+            <p className="text-[11px] leading-5 text-slate-400">
+              عند الضغط على أي زر تصدير سيُنشأ قالب بهذا الاسم (أو باسم العلامة
+              التجارية إن تُرك الحقل فارغاً)، ثم يُنزَّل ملف العميل.
+            </p>
+          </div>
+        )}
+      </SectionCard>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <SectionCard
@@ -90,7 +214,7 @@ export function ExportPage() {
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary" onClick={handleConfig}>
               <Download className="h-4 w-4" />
-              تنزيل config.js
+              حفظ وتنزيل config.js
             </button>
             <button type="button" className="btn-ghost" onClick={handleCopy}>
               {copied ? (
@@ -133,7 +257,7 @@ export function ExportPage() {
             ) : (
               <Package className="h-4 w-4" />
             )}
-            {busy ? "جارٍ إنشاء الحزمة..." : "تنزيل حزمة ZIP كاملة"}
+            {busy ? "جارٍ إنشاء الحزمة..." : "حفظ وتنزيل حزمة ZIP كاملة"}
           </button>
           <div className="scroll-area max-h-40 overflow-auto rounded-xl border border-slate-100 bg-slate-50 p-2">
             <div className="flex flex-wrap gap-1">
@@ -189,16 +313,9 @@ export function ExportPage() {
         description="تتحدث تلقائياً مع كل تعديل. جرّب فتح الأسعار وأماكن البيع من الزرّين."
         icon={<Eye className="h-4 w-4" />}
         action={
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => {
-              markSaved();
-              toast("تم حفظ الإعدادات محلياً");
-            }}
-          >
+          <button type="button" className="btn-ghost" onClick={handleSave}>
             <Save className="h-4 w-4" />
-            حفظ
+            حفظ الآن
           </button>
         }
       >

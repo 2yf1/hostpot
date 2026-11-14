@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import logoUrl from "../../../hotspot/img/logo.svg?url";
+import { saveNow } from "../lib/fileSync";
 import { useActiveTemplate, useConfigStore } from "../lib/store";
 import { LivePreview } from "./LivePreview";
 import { useToast } from "./Toast";
@@ -105,6 +106,7 @@ const titles: Record<string, string> = {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const templateCount = useConfigStore((state) => state.templates.length);
+  const storageMode = useConfigStore((state) => state.storageMode);
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-5 py-5">
@@ -161,7 +163,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="border-t border-white/5 px-4 py-3">
         <p className="text-[10px] leading-5 text-slate-500">
-          الإعدادات تُحفظ في هذا المتصفح فقط. لا يوجد اتصال مباشر بالراوتر.
+          {storageMode === "file"
+            ? "القوالب تُحفظ تلقائياً في ملف على جهازك: dashboard/data/templates.json"
+            : "حفظ الملف غير متاح — شغّل اللوحة عبر npm run dev."}
         </p>
       </div>
     </div>
@@ -186,6 +190,8 @@ export function Layout() {
   const markSaved = useConfigStore((state) => state.markSaved);
   const reset = useConfigStore((state) => state.reset);
   const lastSaved = useConfigStore((state) => state.lastSaved);
+  const lastFileSave = useConfigStore((state) => state.lastFileSave);
+  const storageMode = useConfigStore((state) => state.storageMode);
   const activeTemplate = useActiveTemplate();
   const [dashboardThemeMode, setDashboardThemeMode] = useState<
     "dark" | "light"
@@ -217,12 +223,16 @@ export function Layout() {
     return () => window.removeEventListener("fikrsoft-storage-full", handler);
   }, [toast]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     markSaved();
+    const saved = await saveNow();
     toast(
-      activeTemplate
-        ? `تم حفظ الإعدادات داخل القالب «${activeTemplate.name}»`
-        : "تم حفظ الإعدادات محلياً بنجاح",
+      saved
+        ? activeTemplate
+          ? `تم حفظ «${activeTemplate.name}» في ملف القوالب`
+          : "تم حفظ المسودة في ملف القوالب"
+        : "تعذر حفظ ملف القوالب — شغّل اللوحة عبر npm run dev",
+      saved ? "success" : "error",
     );
   };
 
@@ -294,21 +304,27 @@ export function Layout() {
                   {title}
                 </h2>
                 <p className="truncate text-[10px] text-slate-400">
-                  {activeTemplate ? (
+                  {storageMode === "loading" ? (
+                    "جارٍ الاتصال بملف القوالب..."
+                  ) : storageMode === "local" ? (
+                    "تعذر حفظ ملف القوالب — التخزين المحلي مؤقت"
+                  ) : activeTemplate ? (
                     <>
                       القالب النشط:{" "}
                       <span className="font-bold text-brand-600">
                         {activeTemplate.name}
                       </span>
                       {" — "}
-                      {lastSaved
-                        ? `آخر حفظ: ${new Date(lastSaved).toLocaleString("ar-EG")}`
-                        : "التعديلات تُحفظ تلقائياً في القالب"}
+                      {lastFileSave
+                        ? `حُفظ في الملف: ${new Date(lastFileSave).toLocaleString("ar-EG")}`
+                        : "سيُحفظ تلقائياً في الملف"}
                     </>
-                  ) : lastSaved ? (
-                    `آخر حفظ: ${new Date(lastSaved).toLocaleString("ar-EG")}`
+                  ) : lastFileSave || lastSaved ? (
+                    `المسودة محفوظة في الملف: ${new Date(
+                      lastFileSave ?? (lastSaved as number),
+                    ).toLocaleString("ar-EG")}`
                   ) : (
-                    "لم يتم الحفظ بعد — التعديلات محفوظة تلقائياً في المتصفح"
+                    "المسودة تُحفظ تلقائياً في ملف القوالب"
                   )}
                 </p>
               </div>

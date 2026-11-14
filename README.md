@@ -12,6 +12,8 @@
 | --- | --- | --- |
 | `hotspot/` | قالب RouterOS الفعلي (**37 ملفاً**) | HTML / CSS / JS / خطوط محلية |
 | `dashboard/` | لوحة التحكم المحلية | React 19 + Vite + TypeScript + Tailwind + Zustand |
+| `dashboard/server/` | خادم حفظ محلي خفيف لواجهة `/api/state` | Node.js (بدون اعتماديات) |
+| `dashboard/data/` | ملف القوالب المحلي (`templates.json`) — **لا يُرفع إلى Git** | JSON |
 | `docs/` | توثيق التنظيم والتحليل والتعديلات والتقرير النهائي | Markdown |
 | `backup/hotspot-original/` | نسخة ما قبل التعديل، للاستعادة فقط | Markdown/HTML |
 | `AGENTS.md` | قواعد العمل التفصيلية للمطوّر والوكيل الآلي | Markdown |
@@ -29,7 +31,7 @@
 - حركات اختيارية (fade / slide / float / glow) تحترم `prefers-reduced-motion`.
 - وضع ليلي ونهاري بلوحة ألوان مضبوطة.
 - لوحة تحكم بـ **16 صفحة تحرير** + معاينة حية لأحجام الهاتف والتابلت وسطح المكتب.
-- **قوالب معدّلة محفوظة بأسماء**: احفظ إعداداتك، افتحها لاحقاً، انسخها أو أعد تسميتها.
+- **قوالب معدّلة محفوظة في ملف على جهازك**: كل تعديل يُحفظ تلقائياً في `dashboard/data/templates.json`، وتفتح اللوحة لاحقاً فتجد القوالب كما تركتها وتكمل من حيث توقفت.
 - تصدير `config.js` جاهز أو حزمة ZIP كاملة (37 ملفاً) للرفع اليدوي إلى الراوتر.
 - لا يتعطّل تسجيل الدخول إذا غاب `config.js` أو كان تالفاً؛ يعود القالب إلى نصوصه الافتراضية.
 
@@ -51,20 +53,25 @@
 cd dashboard
 npm install
 
-# 2) تشغيل بيئة التطوير
+# 2) تشغيل بيئة التطوير (مع خادم حفظ القوالب)
 npm run dev
 # ثم افتح http://localhost:5173
 ```
+
+تُنشأ القوالب في ملف حقيقي بجانب اللوحة: `dashboard/data/templates.json`. لا تحتاج إلى خطوة حفظ يدوية؛ كل تعديل على القالب النشط يُكتب في الملف بعد نحو نصف ثانية.
 
 أوامر أخرى من داخل `dashboard/`:
 
 ```bash
 npm run typecheck   # فحص TypeScript دون إخراج
 npm run build       # فحص + بناء إنتاجي إلى dashboard/dist
-npm run preview     # معاينة البناء الإنتاجي
+npm start           # تشغيل البناء الإنتاجي مع خادم الحفظ على المنفذ 4173
+npm run preview     # معاينة البناء الإنتاجي دون واجهة الحفظ
 ```
 
-مجلد `dashboard/dist/` **مولّد ولا يُرفع إلى Git**. أعد بناءه عند الحاجة بـ `npm run build`.
+> `npm run preview` لا يوفّر واجهة `/api/state` دائماً. استخدم `npm run dev` أو `npm start` إن أردت حفظ القوالب في الملف.
+
+مجلد `dashboard/dist/` وملف `dashboard/data/templates.json` **مولّدان ولا يُرفعان إلى Git**. أعد بناء `dist` عند الحاجة بـ `npm run build`.
 
 ---
 
@@ -72,10 +79,12 @@ npm run preview     # معاينة البناء الإنتاجي
 
 1. افتح لوحة التحكم وعدّل الصفحات من الشريط الجانبي.
 2. راقب النتيجة في **المعاينة الحية** أثناء الكتابة.
-3. احفظ إعداداتك كقالب معدّل من صفحة **القوالب المعدّلة** إن أردت العودة إليها لاحقاً.
+3. كل تعديل في القالب النشط يُحفظ تلقائياً في `dashboard/data/templates.json`. من صفحة **القوالب المعدّلة** يمكنك فتح قالب سابق، إعادة تسميته، حذفه، أو بدء مسودة جديدة.
 4. من صفحة **التصدير**:
+   - إن لم يكن هناك قالب نشط، سيُطلب اسم القالب أولاً ثم يُنشأ ويُحفظ.
    - نزّل `config.js` وحده، أو
    - نزّل حزمة ZIP كاملة تحتوي ملفات `hotspot/` السبعة والثلاثين مع `config.js` المولّد.
+   - في الحالتين: ملفك المحلي يُحدَّث أولاً، ثم تُنزَّل نسخة العميل في Downloads بشكل منفصل.
 5. ارفع ملفات الحزمة إلى مجلد `hotspot` في الراوتر (Files → hotspot)، ثم أعد تحميل الصفحة.
 
 > **ملاحظة:** RouterOS لا يطبّق السرعة المختارة تلقائياً. الحقل `speed_select` يُرسَل مع بيانات الدخول فقط، والتفعيل يحتاج User Profile أو Queue في الراوتر.
@@ -115,7 +124,11 @@ $(endif)
 - `src/lib/templateFiles.ts` يحمّل ملفات القالب الخام عبر `?raw`، والملفات الثنائية عبر `?url`.
 - `src/lib/preview.ts` يحاكي توجيهات RouterOS ويبني `srcDoc` معزولاً لعرض الصفحة الحقيقية.
 - `src/lib/exporters.ts` يولّد `config.js` ويبني حزمة ZIP كاملة.
-- `src/lib/store.ts` مخزن Zustand محفوظ في `localStorage` تحت `fikrsoft-hotspot-dashboard-v2`، ويحمل القوالب المحفوظة و`activeTemplateId`.
+- `src/lib/store.ts` مخزن Zustand للحالة والقوالب، مع `revision` يزداد مع كل تغيير حقيقي.
+- `src/lib/fileStore.ts` عميل `/api/state` (GET/PUT + `sendBeacon` عند الإغلاق).
+- `src/lib/fileSync.ts` يقرأ الملف عند الإقلاع، يرحّل بيانات `localStorage` القديمة عند أول تشغيل، ويحفظ كل تعديل بعد 600ms.
+- `server/templateStore.mjs` يقرأ ويكتب `dashboard/data/templates.json` كتابة ذرّية، ويتحقق من شكل الحالة.
+- `server/index.mjs` خادم الإنتاج: يخدم `dist` + واجهة الحفظ معاً.
 
 ---
 
@@ -143,15 +156,21 @@ dashboard/
 ├── index.html
 ├── package.json
 ├── tsconfig.json
-├── vite.config.ts
+├── vite.config.ts            # يربط /api/state بخادم dev/preview
+├── server/
+│   ├── index.mjs             # خادم الإنتاج: dist + API
+│   └── templateStore.mjs     # قراءة/كتابة ملف القوالب
+├── data/
+│   └── templates.json        # قوالبك المحلية (مستثنى من Git)
 └── src/
-    ├── main.tsx
+    ├── main.tsx              # يبدأ مزامنة الملف قبل العرض
     ├── App.tsx               # المسارات
     ├── index.css             # Tailwind وألوان اللوحة
     ├── components/           # Layout, LivePreview, UI, Toast
-    ├── lib/                  # config, preview, exporters, store, templateFiles
+    ├── lib/                  # config, preview, exporters, store, templateFiles,
+    │                         # fileStore, fileSync
     ├── pages/                # 16 صفحة تحرير
-    └── types/config.ts       # نوع HotspotConfig و SavedTemplate
+    └── types/config.ts       # HotspotConfig, SavedTemplate, DashboardFileState
 
 docs/                         # التوثيق التفصيلي
 backup/hotspot-original/      # نسخة ما قبل التعديل
@@ -191,6 +210,7 @@ npm run build
 - بقاء مسارات الأصول نسبية.
 - عمل المعاينة لكل صفحات القالب الست.
 - فتح نافذتي الأسعار والمتاجر.
+- بقاء القوالب بعد مسح `localStorage` وإعادة تحميل الصفحة (تُقرأ من `dashboard/data/templates.json`).
 - تصدير `config.js` وZIP، وعدد ملفات ZIP = **37**.
 
 تفاصيل الفحص الكاملة موجودة في `AGENTS.md`.
@@ -199,7 +219,7 @@ npm run build
 
 ## النشر على GitHub
 
-- `node_modules/` و`dashboard/dist/` وملفات النظام والبيئة مستثناة في `.gitignore`.
+- `node_modules/` و`dashboard/dist/` و`dashboard/data/templates.json` وملفات النظام والبيئة مستثناة في `.gitignore`.
 - نهايات الأسطر موحّدة عبر `.gitattributes` لتجنّب فروقات وهمية بين Windows وLinux.
 - المستودع يحتوي على كوميت واحد نهائي على `main`، مع الاحتفاظ بالتاريخ القديم في فرع محلي اسمه `backup-before-clean`.
 
@@ -230,8 +250,10 @@ git push -u origin main
 
 ## ملاحظات
 
-- القوالب المعدّلة تُحفظ في متصفح المستخدم فقط (`localStorage`)، وليست على الراوتر، ولا تدخل في حزمة ZIP.
-- القالب النشط يُحدَّث مع كل تعديل؛ فتح قالب آخر يستبدل الإعدادات الحالية بعد تأكيد.
+- القوالب المعدّلة تُحفظ في ملف على جهازك: `dashboard/data/templates.json` (وليست على الراوتر، ولا تدخل في حزمة ZIP). `localStorage` نسخة قراءة/احتياط مؤقتة فقط، والملف هو المصدر الأساسي.
+- عند أول تشغيل تُرحَّل أي قوالب قديمة موجودة في `localStorage` تلقائياً إلى الملف.
+- القالب النشط يُحدَّث مع كل تعديل؛ فتح قالب آخر يستبدل الإعدادات الحالية بعد تأكيد، والمسودة الحالية تبقى محفوظة في الملف.
+- إذا فُتحت اللوحة كملفات ثابتة بلا خادم (مثل `npm run preview` أو استضافة ساكنة)، يظهر تنبيه بأن حفظ الملف غير متاح ويبقى `localStorage` يعمل مؤقتاً.
 - وضع لوحة التحكم (ليلي/نهاري) مستقل عن `theme.mode` داخل إعدادات القالب.
 - خط Cairo مضمّن بترخيص SIL Open Font License، انظر `hotspot/fonts/OFL.txt`.
 - فتح ملفات `hotspot/*.html` مباشرة في المتصفح يُظهر `$(...)` الخام؛ هذا متوقع لأن الراوتر هو من يستبدلها.

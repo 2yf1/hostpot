@@ -94,14 +94,14 @@ export function DashboardPage() {
           <div className="min-w-0">
             <span className="badge bg-white/10 text-brand-200">
               <BadgeCheck className="h-3.5 w-3.5" />
-              نسخة محلية — بدون Backend
+              نسخة محلية — قوالبك في ملف على جهازك
             </span>
             <h1 className="mt-3 text-xl font-extrabold sm:text-2xl">
               أهلاً بك في لوحة تحكم فكر سوفت
             </h1>
             <p className="mt-2 max-w-2xl text-[12px] leading-6 text-slate-300">
               عدّل نصوص وألوان وإعلانات وحركات وظهور عناصر القالب، شاهد النتيجة
-              مباشرة على القالب الحقيقي، ثم صدّر ملف{" "}
+              مباشرة، واحفظ كل عميل كقالب في ملف على جهازك. ثم صدّر ملف{" "}
               <code dir="ltr">config.js</code> أو حزمة ZIP كاملة جاهزة للرفع إلى
               MikroTik.
             </p>
