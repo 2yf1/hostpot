@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="theme-color" content="#070d19" />
+    <title data-cfg="logout.title">تم تسجيل الخروج</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      var redirectTimer = null;
+
+      function clearRedirectTimer() {
+        if (redirectTimer) {
+          clearTimeout(redirectTimer);
+          redirectTimer = null;
+        }
+      }
+
+      // العودة والدخول بالكرت الحالي
+      function openPreviousLogin() {
+        clearRedirectTimer();
+        var loginUrl = "$(link-login)";
+        var username = "$(username)";
+
+        if (!username) {
+          window.location.replace(loginUrl);
+          return false;
+        }
+
+        var separator = loginUrl.indexOf("?") === -1 ? "?" : "&";
+        window.location.replace(
+          loginUrl +
+            separator +
+            "action=current&username=" +
+            encodeURIComponent(username),
+        );
+        return false;
+      }
+
+      // الخروج والدخول بكرت آخر (مع منع الدخول التلقائي بالكرت القديم)
+      function openNewLogin() {
+        clearRedirectTimer();
+        var loginUrl = "$(link-login)";
+        var separator = loginUrl.indexOf("?") === -1 ? "?" : "&";
+        window.location.replace(loginUrl + separator + "action=new&clear=1");
+        return false;
+      }
+    </script>
+  </head>
+  <body class="logout-page">
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="logout-container">
+      <section class="logout-card anim-target">
+        <!-- الهوية -->
+        <header class="status-header" data-vis="logout.brand">
+          <div class="status-logo">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="status-brand">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="brand.subtitle">شبكة إنترنت سريعة وآمنة</p>
+          </div>
+        </header>
+
+        <!-- رسالة الخروج -->
+        <div class="logout-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </div>
+
+        <div class="logout-heading">
+          <h1 data-cfg="logout.heading">تم تسجيل الخروج بنجاح</h1>
+          <p data-cfg="logout.message">
+            تم إنهاء اتصالك بالشبكة بنجاح. نأمل أن نراك مجدداً.
+          </p>
+        </div>
+
+        <!-- الإعلانات: معطّلة افتراضياً في صفحة الخروج -->
+        <section class="ads-section" data-vis="logout.ads" aria-label="إعلانات">
+          <div class="ads-carousel" data-ads-page="logout">
+            <div class="ads-viewport">
+              <div class="ads-track"></div>
+            </div>
+            <div
+              class="ad-dots"
+              role="tablist"
+              aria-label="التنقل بين الإعلانات"
+            ></div>
+          </div>
+        </section>
+
+        <!-- ملخص الجلسة -->
+        <div class="logout-details" data-vis="logout.details">
+          <div class="status-section-title">
+            <span class="status-section-icon" aria-hidden="true">▤</span>
+            <h3 data-cfg="logout.detailsTitle">ملخص جلسة الاتصال</h3>
+          </div>
+
+          <div class="detail-list">
+            <!-- هوية الجلسة -->
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="username"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">👤</span>
+                <span data-cfg="logout.labels.username" data-detail-label
+                  >اسم المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(username)</strong>
+            </div>
+
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="ip"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">🌐</span>
+                <span data-cfg="logout.labels.ip" data-detail-label
+                  >عنوان IP</span
+                >
+              </span>
+              <strong dir="ltr">$(ip)</strong>
+            </div>
+
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="mac"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⌘</span>
+                <span data-cfg="logout.labels.mac" data-detail-label
+                  >عنوان MAC</span
+                >
+              </span>
+              <strong dir="ltr">$(mac)</strong>
+            </div>
+
+            <!-- الوقت المستخدم -->
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="uptime"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">◷</span>
+                <span data-cfg="logout.labels.uptime" data-detail-label
+                  >الوقت المستخدم</span
+                >
+              </span>
+              <strong dir="ltr" data-format="duration">$(uptime)</strong>
+            </div>
+
+            $(if session-time-left)
+            <!-- الوقت المتبقي -->
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="remaining"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⌛</span>
+                <span data-cfg="logout.labels.remaining" data-detail-label
+                  >الوقت المتبقي</span
+                >
+              </span>
+              <strong
+                dir="ltr"
+                data-format="human"
+                data-secs="$(session-time-left-secs)"
+                >$(session-time-left)</strong
+              >
+            </div>
+            $(endif)
+
+            <!-- التحميل المستخدم -->
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="download"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⬇</span>
+                <span data-cfg="logout.labels.download" data-detail-label
+                  >التحميل المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(bytes-out-nice)</strong>
+            </div>
+
+            <!-- الرفع المستخدم -->
+            <div
+              class="status-info-row"
+              data-detail-group="logout"
+              data-detail-key="upload"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⬆</span>
+                <span data-cfg="logout.labels.upload" data-detail-label
+                  >الرفع المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(bytes-in-nice)</strong>
+            </div>
+
+            $(if remain-bytes-total)
+            <!-- الرصيد المتبقي -->
+            <div
+              class="status-info-row status-info-row--gold"
+              data-detail-group="logout"
+              data-detail-key="balance"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">◈</span>
+                <span data-cfg="logout.labels.balance" data-detail-label
+                  >الرصيد المتبقي</span
+                >
+              </span>
+              <strong dir="ltr">$(remain-bytes-total-nice)</strong>
+            </div>
+            $(endif)
+          </div>
+        </div>
+
+        <!-- خيارات الدخول -->
+        <div class="logout-actions" data-vis="logout.actions">
+          <button
+            type="button"
+            class="logout-button"
+            onclick="return openPreviousLogin();"
+          >
+            <span aria-hidden="true">↻</span>
+            <span data-cfg="logout.currentLoginText">الدخول بالكرت الحالي</span>
+          </button>
+
+          <button
+            type="button"
+            class="logout-button secondary"
+            onclick="return openNewLogin();"
+          >
+            <span aria-hidden="true">⎋</span>
+            <span data-cfg="logout.newLoginText"
+              >تسجيل خروج / دخول بكرت آخر</span
+            >
+          </button>
+        </div>
+
+        <footer class="logout-footer" data-vis="logout.footer">
+          <strong data-cfg="brand.name">شبكة الإنترنت</strong>
+          <p data-cfg="logout.footer.text">نسعد بزيارتكم دائماً</p>
+        </footer>
+      </section>
+
+      <div
+        class="copyright"
+        data-cfg="brand.copyright"
+        data-vis="logout.footer"
+      >
+        فكر سوفت © 2026 — جميع الحقوق محفوظة
+      </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+  </body>
+</html>

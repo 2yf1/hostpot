@@ -1,0 +1,3 @@
+﻿HOTSPOT_TEMPLATE_BACKUP
+source: D:\opencode\hotspot
+date: 2026-11-12T17:27:08.9722465+03:00

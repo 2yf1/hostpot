@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+
+    <title>إعلان الشبكة</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      var popup = "";
+
+      function openOrig() {
+        if (popup && !popup.closed) {
+          if (popup.focus) {
+            popup.focus();
+          }
+        }
+
+        location.href = unescape("$(link-orig-esc)");
+      }
+
+      function openAd() {
+        location.href = unescape("$(link-redirect-esc)");
+      }
+
+      function openAdvert() {
+        if (window.name != "hotspot_advert") {
+          popup = open("$(link-redirect)", "hotspot_advert", "");
+
+          setTimeout(openOrig, 1000);
+          return;
+        }
+
+        setTimeout(openAd, 1000);
+      }
+    </script>
+  </head>
+
+  <body class="advert-page" onload="openAdvert()">
+    <main class="advert-container">
+      <section class="advert-card">
+        <div class="advert-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 11v2a2 2 0 0 0 2 2h2l4 5V4l-4 5H5a2 2 0 0 0-2 2z" />
+            <path d="M11 8a8 8 0 0 1 0 8" />
+            <path d="M15 5a12 12 0 0 1 0 14" />
+            <path d="M7 15l1 5" />
+          </svg>
+        </div>
+
+        <h1>إعلان الشبكة</h1>
+
+        <p class="advert-message">
+          يرجى الانتظار، جارٍ فتح الإعلان وإعادتك إلى الصفحة المطلوبة.
+        </p>
+
+        <div class="advert-loader"></div>
+
+        <a href="$(link-redirect)" target="hotspot_advert" class="advert-link">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 3h7v7" />
+            <path d="M10 14L21 3" />
+            <path
+              d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"
+            />
+          </svg>
+
+          فتح الإعلان يدوياً
+        </a>
+
+        <div class="advert-footer">شبكة واستراحة الشعيبي</div>
+      </section>
+    </main>
+  </body>
+</html>

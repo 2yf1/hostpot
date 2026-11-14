@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+
+    <title>خطأ في الاتصال</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="error-page">
+    <main class="error-container">
+      <section class="error-card">
+        <div class="error-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3 2.8 20h18.4L12 3Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12 9v5m0 3h.01"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <h1>حدث خطأ أثناء الاتصال</h1>
+
+        <p class="error-description">
+          تعذر إكمال عملية تسجيل الدخول.<br />
+          يرجى مراجعة سبب الخطأ والمحاولة مرة أخرى.
+        </p>
+
+        <div class="error-message">$(error)</div>
+
+        <a href="$(link-login)" class="back-button">
+          <span>←</span>
+          العودة إلى تسجيل الدخول
+        </a>
+
+        <div class="footer">شبكة واستراحة الشعيبي</div>
+      </section>
+    </main>
+  </body>
+</html>

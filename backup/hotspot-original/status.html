@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    $(if refresh-timeout)
+    <meta http-equiv="refresh" content="$(refresh-timeout-secs)" />
+    $(endif)
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+
+    <title>حالة الاتصال - شبكة الشعيبي</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      /* Advertisement */
+      $(if advert-pending == 'yes')
+      var popup = '';
+
+      function focusAdvert() {
+          if (popup && !popup.closed && popup.focus) {
+              popup.focus();
+          }
+      }
+
+      function openAdvert() {
+          popup = window.open(
+              '$(link-advert)',
+              'hotspot_advert',
+              ''
+          );
+
+          setTimeout(focusAdvert, 1000);
+      }
+
+      window.addEventListener('load', openAdvert);
+      $(endif)
+
+      window.name = 'hotspot_status';
+
+      /* Logout */
+      function openLogout() {
+          // الخروج الحقيقي من الجلسة ثم فتح صفحة login بدون تمرير username القديم
+          window.location.replace('$(link-logout)?dst=$(link-login)');
+          return false;
+      }
+    </script>
+  </head>
+  <body class="status-page">
+    <main class="status-container">
+      <section class="status-card">
+        <!-- Header -->
+        <header class="status-header">
+          <div class="status-logo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 8.5C7.5 3.5 16.5 3.5 22 8.5L12 20 2 8.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M5.5 12C9 9 15 9 18.5 12M9 15.5C10.7 14.1 13.3 14.1 15 15.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <div class="status-brand">
+            <h1>شبكة واستراحة الشعيبي</h1>
+            <p>إدارة ومتابعة اتصالك بالإنترنت</p>
+          </div>
+        </header>
+
+        <!-- Success -->
+        <div class="status-success">
+          <span class="status-success-icon">✓</span>
+          <div>
+            <strong>تم تسجيل الدخول بنجاح</strong>
+            <p>اتصالك بالإنترنت نشط الآن</p>
+          </div>
+        </div>
+
+        <!-- Greeting -->
+        <div class="status-greeting">
+          $(if login-by == 'trial')
+          <h2>مرحباً بك، مستخدم تجريبي</h2>
+          $(elif login-by != 'mac')
+          <h2>مرحباً بك، $(username)</h2>
+          $(endif)
+        </div>
+
+        <!-- Connection Details -->
+        <div class="status-details">
+          <div class="status-section-title">
+            <span class="status-section-icon">▤</span>
+            <h3>تفاصيل اتصالك الحالي</h3>
+          </div>
+
+          <!-- Username -->
+          <div class="status-info-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">👤</span>
+              اسم المستخدم
+            </span>
+            <strong>$(username)</strong>
+          </div>
+
+          <!-- IP -->
+          <div class="status-info-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">🌐</span>
+              عنوان IP
+            </span>
+            <strong dir="ltr">$(ip)</strong>
+          </div>
+
+          <!-- Download -->
+          <div class="status-info-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">⬇</span>
+              البيانات الواردة
+            </span>
+            <strong dir="ltr">$(bytes-in-nice)</strong>
+          </div>
+
+          <!-- Upload -->
+          <div class="status-info-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">⬆</span>
+              البيانات الصادرة
+            </span>
+            <strong dir="ltr">$(bytes-out-nice)</strong>
+          </div>
+
+          <!-- Uptime -->
+          <div class="status-info-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">◷</span>
+              مدة الاتصال
+            </span>
+            <strong dir="ltr">$(uptime)</strong>
+          </div>
+
+          <!-- Remaining Time -->
+          $(if session-time-left)
+          <div class="status-info-row status-time-row">
+            <span class="status-info-label">
+              <span class="status-info-icon">⌛</span>
+              الوقت المتبقي
+            </span>
+            <strong dir="ltr">$(session-time-left)</strong>
+          </div>
+          $(endif)
+
+          <!-- Blocked / Advert -->
+          $(if blocked == 'yes')
+          <div class="status-alert">
+            <strong>تنبيه: مطلوب مشاهدة الإعلان</strong>
+            <p>يجب مشاهدة الإعلان لاستمرار الخدمة.</p>
+            <a href="$(link-advert)" target="hotspot_advert">
+              مشاهدة الإعلان
+            </a>
+          </div>
+          $(elif refresh-timeout)
+          <div class="status-refresh">
+            <span>تحديث الحالة تلقائياً</span>
+            <strong>$(refresh-timeout)</strong>
+          </div>
+          $(endif)
+        </div>
+
+        <!-- Rest House Link -->
+        <a href="http://10.10.10.10" class="status-rest-link">
+          <span>▶</span>
+          الدخول إلى الاستراحة والمشاهدة
+        </a>
+
+        <!-- Logout Form -->
+        $(if login-by-mac != 'yes')
+        <form
+          action="$(link-logout)?dst=$(link-login)"
+          name="logout"
+          onsubmit="return openLogout();"
+        >
+          <button type="submit" class="status-logout-button">
+            <span>↪</span>
+            تسجيل الخروج
+          </button>
+        </form>
+        $(endif)
+
+        <!-- Footer -->
+        <footer class="status-footer">
+          <strong>شبكة واستراحة الشعيبي</strong>
+          <p>نتمنى لكم وقتاً ممتعاً</p>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

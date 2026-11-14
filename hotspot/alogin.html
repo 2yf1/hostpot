@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="theme-color" content="#070d19" />
+    <title data-cfg="alogin.title">تم تسجيل الدخول</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      function startClock() {
+          $(if popup == 'true')
+          window.open(
+              '$(link-status)',
+              'hotspot_status',
+              'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=290,height=200'
+          );
+          $(endif)
+
+          window.location.href = unescape('$(link-redirect-esc)');
+      }
+    </script>
+  </head>
+  <body class="redirect-page" onload="startClock()">
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="redirect-container">
+      <section class="redirect-card anim-target">
+        <header class="status-header" data-vis="alogin.brand">
+          <div class="status-logo">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="status-brand">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="brand.subtitle">شبكة إنترنت سريعة وآمنة</p>
+          </div>
+        </header>
+
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m5 12 4.5 4.5L19 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <h1 data-cfg="alogin.heading">تم تسجيل الدخول بنجاح</h1>
+
+        <p class="message">
+          <span data-cfg="alogin.messageLine1"
+            >مرحباً بك، جارٍ تحويلك الآن.</span
+          ><br />
+          <span data-cfg="alogin.messageLine2"
+            >جارٍ تحويلك إلى الصفحة المطلوبة...</span
+          >
+        </p>
+
+        <div class="loader" aria-label="جارٍ التحويل"></div>
+
+        <a href="$(link-redirect)" class="redirect-link">
+          <span data-cfg="alogin.linkText"
+            >إذا لم يتم تحويلك تلقائياً، اضغط هنا</span
+          >
+        </a>
+
+        <div class="footer" data-cfg="brand.name">شبكة الإنترنت</div>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+  </body>
+</html>

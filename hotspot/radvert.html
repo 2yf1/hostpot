@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="theme-color" content="#070d19" />
+    <title data-cfg="advert.title">إعلان الشبكة</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      var popup = "";
+
+      function openOrig() {
+        if (popup && !popup.closed) {
+          if (popup.focus) {
+            popup.focus();
+          }
+        }
+
+        location.href = unescape("$(link-orig-esc)");
+      }
+
+      function openAd() {
+        location.href = unescape("$(link-redirect-esc)");
+      }
+
+      function openAdvert() {
+        if (window.name != "hotspot_advert") {
+          popup = open("$(link-redirect)", "hotspot_advert", "");
+
+          setTimeout(openOrig, 1000);
+          return;
+        }
+
+        setTimeout(openAd, 1000);
+      }
+    </script>
+  </head>
+
+  <body class="advert-page" onload="openAdvert()">
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="advert-container">
+      <section class="advert-card anim-target">
+        <header class="status-header" data-vis="advert.brand">
+          <div class="status-logo">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="status-brand">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="brand.subtitle">شبكة إنترنت سريعة وآمنة</p>
+          </div>
+        </header>
+
+        <div class="advert-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 11v2a2 2 0 0 0 2 2h2l4 5V4l-4 5H5a2 2 0 0 0-2 2z" />
+            <path d="M11 8a8 8 0 0 1 0 8" />
+            <path d="M15 5a12 12 0 0 1 0 14" />
+            <path d="M7 15l1 5" />
+          </svg>
+        </div>
+
+        <h1 data-cfg="advert.heading">إعلان الشبكة</h1>
+
+        <p class="advert-message" data-cfg="advert.message">
+          يرجى الانتظار، جارٍ فتح الإعلان وإعادتك إلى الصفحة المطلوبة.
+        </p>
+
+        <!-- الإعلانات: داخل البطاقة الرئيسية -->
+        <section class="ads-section ads-section--inline" data-vis="advert.ads" aria-label="إعلانات">
+          <div class="ads-carousel" data-ads-page="advert">
+            <div class="ads-viewport">
+              <div class="ads-track"></div>
+            </div>
+            <div class="ad-dots" role="tablist" aria-label="التنقل بين الإعلانات"></div>
+          </div>
+        </section>
+
+        <div class="advert-loader" aria-label="جارٍ التحميل"></div>
+
+        <a href="$(link-redirect)" target="hotspot_advert" class="advert-link">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 3h7v7" />
+            <path d="M10 14L21 3" />
+            <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+          </svg>
+
+          <span data-cfg="advert.manualText">فتح الإعلان يدوياً</span>
+        </a>
+
+        <div class="advert-footer" data-cfg="advert.footer" data-vis="advert.footer">
+          فكر سوفت © 2026 — جميع الحقوق محفوظة
+        </div>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+  </body>
+</html>

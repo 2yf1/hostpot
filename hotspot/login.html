@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070d19" />
+    <meta name="format-detection" content="telephone=no" />
+    <title data-cfg="login.pageTitle">تسجيل الدخول</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="login-page">
+    $(if chap-id)
+    <form
+      name="sendin"
+      action="$(link-login-only)"
+      method="post"
+      style="display: none"
+    >
+      <input type="hidden" name="username" />
+      <input type="hidden" name="password" />
+      <input type="hidden" name="dst" value="$(link-orig)" />
+      <input type="hidden" name="popup" value="true" />
+      <input type="hidden" name="speed_select" value="normal" />
+    </form>
+    <script src="/md5.js"></script>
+    $(endif)
+
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="login-container">
+      <section class="login-card anim-target">
+        <!-- الهوية -->
+        <header class="brand-header" data-vis="login.brand">
+          <div class="brand-icon">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="brand-titles">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="brand.subtitle">شبكة إنترنت سريعة وآمنة</p>
+          </div>
+        </header>
+
+        <!-- الترحيب -->
+        <div class="welcome-banner" data-vis="login.welcome">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-cfg="login.welcome.text"
+            >أهلاً بك، نتمنى لك تجربة سريعة وآمنة</span
+          >
+        </div>
+
+        <!-- الشريط المتحرك -->
+        <div
+          class="ticker-box"
+          id="tickerMessages"
+          data-vis="login.ticker"
+        ></div>
+
+        <!-- شريط الإعلانات: داخل البطاقة، بعد الترويسة والنصوص -->
+        <section class="ads-section" data-vis="login.ads" aria-label="إعلانات">
+          <div class="ads-carousel" data-ads-page="login">
+            <div class="ads-viewport">
+              <div class="ads-track"></div>
+            </div>
+            <div
+              class="ad-dots"
+              role="tablist"
+              aria-label="التنقل بين الإعلانات"
+            ></div>
+          </div>
+        </section>
+
+        <!-- المحفظة -->
+        <section class="wallet-card" data-vis="login.wallet">
+          <div class="section-heading">
+            <div class="heading-icon">
+              <img
+                data-wallet-logo
+                src="img/jaib.svg"
+                alt="محفظة جيب"
+                width="24"
+                height="24"
+              />
+            </div>
+            <div>
+              <h2 data-cfg="login.wallet.title">الشراء عبر محفظة جيب</h2>
+              <div
+                class="wallet-code"
+                onclick="copyNetNumber()"
+                role="button"
+                tabindex="0"
+                onkeydown="
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    copyNetNumber();
+                  }
+                "
+              >
+                <span data-cfg="login.wallet.codeLabel"
+                  >كود الشبكة — انقر للنسخ</span
+                >
+                <strong>
+                  <span id="walletCodeValue">21223</span>
+                  <small aria-hidden="true">⧉</small>
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="wallet-steps" id="walletSteps">
+            <div class="wallet-step">
+              <span>1</span>
+              <p>شحن المحفظة عبر تطبيق جيب</p>
+            </div>
+            <div class="wallet-step">
+              <span>2</span>
+              <p>اختر الإنترنت والهاتف الثابت</p>
+            </div>
+            <div class="wallet-step">
+              <span>3</span>
+              <p>ادخل إلى كروت الشبكات</p>
+            </div>
+            <div class="wallet-step">
+              <span>4</span>
+              <p>كود الشبكة : 21223</p>
+            </div>
+            <div class="wallet-step">
+              <span>5</span>
+              <p>اختر فئة الكرت المطلوبة</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- رسالة الخطأ القادمة من الراوتر -->
+        $(if error)
+        <div class="login-error" role="alert">
+          <span aria-hidden="true">!</span>
+          <p>$(error)</p>
+        </div>
+        $(endif)
+
+        <!-- نموذج الدخول -->
+        <form
+          name="login"
+          action="$(link-login-only)"
+          method="post"
+          onsubmit="return doLogin();"
+        >
+          <input type="hidden" name="dst" value="$(link-orig)" />
+          <input type="hidden" name="popup" value="true" />
+          <input type="hidden" name="username" />
+          <input type="hidden" name="password" />
+
+          <div class="form-heading">
+            <h2 data-cfg="login.heading.title">تسجيل الدخول</h2>
+            <p data-cfg="login.heading.subtitle">
+              أدخل رقم الكرت للاستمتاع بالإنترنت
+            </p>
+          </div>
+
+          <!-- اختيار السرعة -->
+          <div class="form-group" id="speedField" data-vis="login.speed">
+            <label for="speedSelector" data-cfg="login.speed.label"
+              >سرعة الاتصال</label
+            >
+            <button
+              type="button"
+              id="speedSelector"
+              class="speed-selector"
+              onclick="openSpeedModal()"
+              aria-haspopup="dialog"
+              aria-controls="speedModal"
+            >
+              <span class="speed-selector-value">
+                <svg
+                  class="speed-selector-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 19a8 8 0 1 1 16 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M12 19l4.5-5.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span id="selectedSpeedText">السرعة العادية</span>
+              </span>
+              <span class="speed-selector-hint">تغيير</span>
+            </button>
+            <input
+              type="hidden"
+              name="speed_select"
+              id="speed_select"
+              value="normal"
+            />
+          </div>
+
+          <!-- رقم الكرت -->
+          <div class="form-group" data-vis="login.voucher">
+            <label for="voucher_code" data-cfg="login.voucher.label"
+              >رقم كرت الإنترنت</label
+            >
+            <div class="input-wrapper">
+              <img
+                class="input-icon"
+                data-voucher-icon
+                src="img/password.svg"
+                alt=""
+                width="20"
+                height="20"
+                aria-hidden="true"
+              />
+              <input
+                type="tel"
+                inputmode="numeric"
+                id="voucher_code"
+                autocomplete="off"
+                placeholder="أدخل رقم الكرت هنا"
+                data-cfg-placeholder="login.voucher.placeholder"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="login-button" data-vis="login.submit">
+            <span data-cfg="login.voucher.submitText">دخول إلى الإنترنت</span>
+            <span aria-hidden="true">←</span>
+          </button>
+        </form>
+
+        <!-- روابط ومعلومات -->
+        <footer class="login-footer">
+          <button
+            type="button"
+            id="pricesButton"
+            onclick="openPricesModal()"
+            data-cfg="login.prices.buttonText"
+            data-vis="login.prices"
+          >
+            ◈ أسعار الكروت
+          </button>
+          <button
+            type="button"
+            id="storesButton"
+            onclick="openStoresModal()"
+            data-cfg="login.stores.buttonText"
+            data-vis="login.stores"
+          >
+            أماكن بيع الكروت
+          </button>
+          <button
+            type="button"
+            id="contactButton"
+            onclick="openContactModal()"
+            data-cfg="login.contact.buttonText"
+            data-vis="login.contact"
+          >
+            تواصل معنا
+          </button>
+        </footer>
+      </section>
+
+      <div
+        class="copyright"
+        data-cfg="brand.copyright"
+        data-vis="login.copyright"
+      >
+        فكر سوفت © 2026 — جميع الحقوق محفوظة
+      </div>
+    </main>
+
+    <!-- نافذة الأسعار -->
+    <div
+      id="pricesModal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pricesModalTitle"
+    >
+      <div class="modal-card prices-card">
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closePricesModal()"
+          aria-label="إغلاق"
+        >
+          ×
+        </button>
+        <h2 id="pricesModalTitle" data-cfg="login.prices.title">
+          أسعار وفئات الكروت
+        </h2>
+        <p data-cfg="login.prices.subtitle">اختر الباقة المناسبة لك</p>
+
+        <div class="price-head" aria-hidden="true">
+          <span>الفئة</span>
+          <span>المدة</span>
+          <span>الكمية</span>
+          <span>الصلاحية</span>
+        </div>
+        <div id="priceItems">
+          <div class="price-item">
+            <strong>100</strong>
+            <span>4 ساعات</span>
+            <span>350 ميجا</span>
+            <span>4 أيام</span>
+          </div>
+          <div class="price-item">
+            <strong>200</strong>
+            <span>10 ساعات</span>
+            <span>800 ميجا</span>
+            <span>10 أيام</span>
+          </div>
+          <div class="price-item">
+            <strong>250</strong>
+            <span>12 ساعة</span>
+            <span>1024 ميجا</span>
+            <span>12 يوم</span>
+          </div>
+          <div class="price-item">
+            <strong>500</strong>
+            <span>24 ساعة</span>
+            <span>2200 ميجا</span>
+            <span>20 يوم</span>
+          </div>
+        </div>
+
+        <button type="button" class="modal-action" onclick="closePricesModal()">
+          <span data-cfg="login.prices.closeText">إغلاق</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- نافذة أماكن البيع -->
+    <div
+      id="storesModal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="storesModalTitle"
+    >
+      <div class="modal-card stores-card">
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeStoresModal()"
+          aria-label="إغلاق"
+        >
+          ×
+        </button>
+        <h2 id="storesModalTitle" data-cfg="login.stores.title">
+          أماكن بيع الكروت
+        </h2>
+        <p data-cfg="login.stores.subtitle">يمكنك شراء الكروت من هذه الأماكن</p>
+
+        <div id="storeItems" class="store-list">
+          <div class="store-item">
+            <strong class="store-item-name">بقالة علي</strong>
+          </div>
+          <div class="store-item">
+            <strong class="store-item-name">بقالة أحمد</strong>
+          </div>
+          <div class="store-item">
+            <strong class="store-item-name">بقالة محمد</strong>
+          </div>
+          <div class="store-item">
+            <strong class="store-item-name">بقالة السلام</strong>
+          </div>
+          <div class="store-item">
+            <strong class="store-item-name">بقالة النور</strong>
+          </div>
+        </div>
+
+        <button type="button" class="modal-action" onclick="closeStoresModal()">
+          <span data-cfg="login.stores.closeText">إغلاق</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="contactModal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contactModalTitle"
+    >
+      <div class="modal-card contact-card-modal">
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeContactModal()"
+          aria-label="إغلاق"
+        >
+          ×
+        </button>
+        <h2 id="contactModalTitle" data-cfg="login.contact.modalTitle">
+          تواصل معنا
+        </h2>
+        <p id="contactModalSubtitle" data-cfg="login.contact.modalSubtitle">
+          يمكنك التواصل معنا مباشرة.
+        </p>
+
+        <div id="contactModalItems" class="store-list"></div>
+
+        <button
+          type="button"
+          class="modal-action"
+          onclick="closeContactModal()"
+        >
+          <span>إغلاق</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- نافذة اختيار السرعة -->
+    <div
+      id="speedModal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="speedModalTitle"
+    >
+      <div class="modal-card speed-card">
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeSpeedModal()"
+          aria-label="إغلاق"
+        >
+          ×
+        </button>
+
+        <div class="speed-modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 19a8 8 0 1 1 16 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M12 19l4.5-5.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <h2 id="speedModalTitle" data-cfg="login.speed.modalTitle">
+          اختر السرعة المطلوبة
+        </h2>
+        <p data-cfg="login.speed.modalSubtitle">
+          يمكنك تغيير السرعة قبل تسجيل الدخول
+        </p>
+
+        <div class="modal-options" id="speedOptions">
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="weak"
+            data-rate="128K/512K"
+            onclick="selectSpeed('weak')"
+          >
+            <span class="speed-option-name">السرعة الضعيفة 🐢</span>
+            <span class="speed-option-rate" dir="ltr">128K/512K</span>
+          </button>
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="normal"
+            data-rate="256K/1M"
+            onclick="selectSpeed('normal')"
+          >
+            <span class="speed-option-name">السرعة العادية ⭐</span>
+            <span class="speed-option-rate" dir="ltr">256K/1M</span>
+          </button>
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="medium"
+            data-rate="512K/2M"
+            onclick="selectSpeed('medium')"
+          >
+            <span class="speed-option-name">السرعة المتوسطة ⚡</span>
+            <span class="speed-option-rate" dir="ltr">512K/2M</span>
+          </button>
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="high"
+            data-rate="1M/4M"
+            onclick="selectSpeed('high')"
+          >
+            <span class="speed-option-name">السرعة العالية 🚀</span>
+            <span class="speed-option-rate" dir="ltr">1M/4M</span>
+          </button>
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="very_high"
+            data-rate="1256K/8M"
+            onclick="selectSpeed('very_high')"
+          >
+            <span class="speed-option-name">السرعة العالية جداً 🔥</span>
+            <span class="speed-option-rate" dir="ltr">1256K/8M</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="copyToast" class="copy-toast" data-cfg="login.wallet.copyToast">
+      تم نسخ كود الشبكة بنجاح ✓
+    </div>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+    <script>
+      function convertArabicNumbers(value) {
+        const numbers = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+        return value.replace(/[٠-٩]/g, char => numbers[char]);
+      }
+
+      var voucherInput = document.getElementById("voucher_code");
+      if (voucherInput) {
+        voucherInput.addEventListener("input", function () {
+          this.value = convertArabicNumbers(this.value);
+        });
+      }
+
+      var speedMap = (function () {
+        var map = {};
+        var buttons = document.querySelectorAll(".speed-option");
+        for (var i = 0; i < buttons.length; i++) {
+          map[buttons[i].getAttribute("data-speed")] =
+            buttons[i].getAttribute("data-rate") || "";
+        }
+        return map;
+      })();
+
+      function setSpeedCookie(value, days) {
+        if (window.HotspotConfig) {
+          window.HotspotConfig.saveSpeed(value);
+          return;
+        }
+        var expires = new Date();
+        expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+        document.cookie =
+          "speed_select=" +
+          encodeURIComponent(value) +
+          ";expires=" +
+          expires.toUTCString() +
+          ";path=/;SameSite=Lax";
+      }
+
+      function getSpeedCookie() {
+        var match = document.cookie.match(/(?:^|;\s*)speed_select=([^;]*)/);
+        return match ? decodeURIComponent(match[1]) : "";
+      }
+
+      function getSpeedOption(value) {
+        return document.querySelector('.speed-option[data-speed="' + value + '"]');
+      }
+
+      function updateSpeedSelection(value, persist) {
+        var option = getSpeedOption(value) || document.querySelector(".speed-option");
+        if (!option) return value;
+        value = option.getAttribute("data-speed") || value;
+
+        var hidden = document.getElementById("speed_select");
+        if (hidden) hidden.value = value;
+
+        var selected = document.getElementById("selectedSpeedText");
+        if (selected) {
+          selected.textContent =
+            option.querySelector(".speed-option-name").textContent;
+        }
+
+        var options = document.querySelectorAll(".speed-option");
+        for (var i = 0; i < options.length; i++) {
+          if (options[i] === option) {
+            options[i].classList.add("active");
+          } else {
+            options[i].classList.remove("active");
+          }
+        }
+
+        if (persist) {
+          try {
+            setSpeedCookie(value, 30);
+          } catch (error) {}
+          try {
+            localStorage.setItem("speed_select", value);
+          } catch (error) {}
+        }
+
+        return value;
+      }
+
+      function loadSpeedSelection() {
+        var value = "";
+        try {
+          value = localStorage.getItem("speed_select") || "";
+        } catch (error) {}
+        if (!speedMap[value]) {
+          try {
+            value = getSpeedCookie();
+          } catch (error) {}
+        }
+        if (speedMap[value]) return value;
+
+        // السرعة الافتراضية القادمة من config.js (ضبطها hotspot-config.js
+        // في الحقل المخفي) تُستخدم قبل اختيار أول خيار متاح.
+        var hidden = document.getElementById("speed_select");
+        if (hidden && speedMap[hidden.value]) return hidden.value;
+
+        var first = document.querySelector(".speed-option");
+        return first ? first.getAttribute("data-speed") : "normal";
+      }
+
+      function initSpeedSelector() {
+        var options = document.querySelectorAll(".speed-option");
+        for (var i = 0; i < options.length; i++) {
+          var rate = options[i].querySelector(".speed-option-rate");
+          if (rate) {
+            rate.textContent =
+              speedMap[options[i].getAttribute("data-speed")] || "";
+          }
+        }
+        updateSpeedSelection(loadSpeedSelection(), false);
+      }
+
+      function selectSpeed(value) {
+        updateSpeedSelection(value, true);
+        closeSpeedModal();
+        return false;
+      }
+
+      function openSpeedModal() {
+        var hidden = document.getElementById("speed_select");
+        if (hidden) updateSpeedSelection(hidden.value, false);
+        var modal = document.getElementById("speedModal");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function closeSpeedModal() {
+        var modal = document.getElementById("speedModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      function openStoresModal() {
+        var modal = document.getElementById("storesModal");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function closeStoresModal() {
+        var modal = document.getElementById("storesModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      function openContactModal() {
+        var modal = document.getElementById("contactModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.setAttribute("aria-hidden", "false");
+        }
+      }
+
+      function closeContactModal() {
+        var modal = document.getElementById("contactModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      var speedModal = document.getElementById("speedModal");
+      if (speedModal) {
+        speedModal.addEventListener("click", function (event) {
+          if (event.target === this) {
+            closeSpeedModal();
+          }
+        });
+      }
+
+      var storesModal = document.getElementById("storesModal");
+      if (storesModal) {
+        storesModal.addEventListener("click", function (event) {
+          if (event.target === this) {
+            closeStoresModal();
+          }
+        });
+      }
+
+      var contactModal = document.getElementById("contactModal");
+      if (contactModal) {
+        contactModal.addEventListener("click", function (event) {
+          if (event.target === this) {
+            closeContactModal();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        var speed = document.getElementById("speedModal");
+        var stores = document.getElementById("storesModal");
+        var prices = document.getElementById("pricesModal");
+        var contact = document.getElementById("contactModal");
+        if (speed && !speed.classList.contains("hidden")) closeSpeedModal();
+        if (stores && !stores.classList.contains("hidden")) closeStoresModal();
+        if (prices && !prices.classList.contains("hidden")) closePricesModal();
+        if (contact && !contact.classList.contains("hidden")) closeContactModal();
+      });
+
+      initSpeedSelector();
+
+      function loginWithCode(code, automatic) {
+        if (!code) return false;
+        const password = "";
+        document.login.username.value = code;
+        document.login.password.value = password;
+
+        $(if chap-id)
+        document.sendin.username.value = code;
+        document.sendin.password.value = hexMD5('$(chap-id)' + password + '$(chap-challenge)');
+        document.sendin.dst.value = document.login.dst.value;
+        document.sendin.speed_select.value = document.login.speed_select.value;
+        document.sendin.submit();
+        return false;
+        $(else)
+        if (automatic) {
+          document.login.submit();
+          return false;
+        }
+        return true;
+        $(endif)
+      }
+
+      function doLogin() {
+        const input = document.getElementById("voucher_code");
+        if (!input) return true;
+        const code = convertArabicNumbers(input.value.trim());
+        if (!code) return false;
+        input.value = code;
+        return loginWithCode(code, false);
+      }
+
+      function clearAutoLoginState() {
+        try {
+          sessionStorage.removeItem("hotspot_last_username");
+          sessionStorage.removeItem("hotspot_auto_login");
+        } catch (error) {}
+
+        const input = document.getElementById("voucher_code");
+        if (input) {
+          input.value = "";
+        }
+
+        if (document.login) {
+          document.login.username.value = "";
+          document.login.password.value = "";
+        }
+
+        if (document.sendin) {
+          document.sendin.username.value = "";
+          document.sendin.password.value = "";
+        }
+      }
+
+      function sanitizeAutoLoginUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("username");
+        url.searchParams.delete("action");
+        url.searchParams.delete("clear");
+        url.searchParams.delete("auto");
+
+        const nextUrl = url.pathname + (url.search ? url.search : "");
+        try {
+          window.history.replaceState({}, document.title, nextUrl);
+        } catch (error) {
+          // بعض المتصفحات المدمجة أو أطر المعاينة تمنع تعديل السجل.
+          // تجاهل الخطأ: إخفاء المعاملات من الرابط ليس ضرورياً لتسجيل الدخول.
+        }
+      }
+
+      window.addEventListener("load", function () {
+        const params = new URLSearchParams(window.location.search);
+        const action = params.get("action");
+        const clearFlag = params.get("clear") === "1";
+        const forcedNew = action === "new" || action === "logout-new" || clearFlag;
+
+        // أي كرت قديم أو رابط قديم يجب تجاهله تماماً إلا إذا كان المستخدم صرح صراحةً بالدخول بالكرت الحالي
+        if (forcedNew) {
+          clearAutoLoginState();
+          sanitizeAutoLoginUrl();
+          return;
+        }
+
+        const previousCode = params.get("username");
+        const allowCurrentLogin = action === "current" && previousCode;
+
+        if (!allowCurrentLogin) {
+          clearAutoLoginState();
+          sanitizeAutoLoginUrl();
+          return;
+        }
+
+        const code = convertArabicNumbers(previousCode.trim());
+        if (!code) {
+          clearAutoLoginState();
+          sanitizeAutoLoginUrl();
+          return;
+        }
+
+        try {
+          sessionStorage.setItem("hotspot_last_username", code);
+        } catch (error) {}
+
+        const input = document.getElementById("voucher_code");
+        if (input) input.value = code;
+        document.login.dst.value = "$(link-status)";
+        $(if chap-id)
+        document.sendin.dst.value = "$(link-status)";
+        $(endif)
+        sanitizeAutoLoginUrl();
+        setTimeout(function () {
+          loginWithCode(code, true);
+        }, 300);
+      });
+
+      function openPricesModal() {
+        var modal = document.getElementById("pricesModal");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function closePricesModal() {
+        var modal = document.getElementById("pricesModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      var pricesModal = document.getElementById("pricesModal");
+      if (pricesModal) {
+        pricesModal.addEventListener("click", function (event) {
+          if (event.target === this) {
+            closePricesModal();
+          }
+        });
+      }
+
+      function copyNetNumber() {
+        var codeElement = document.getElementById("walletCodeValue");
+        const number = codeElement ? codeElement.textContent.trim() : "";
+        const toast = document.getElementById("copyToast");
+        if (toast) {
+          toast.classList.add("show");
+          setTimeout(() => { toast.classList.remove("show"); }, 2200);
+        }
+
+        const area = document.createElement("textarea");
+        area.value = number;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(area);
+      }
+    </script>
+  </body>
+</html>

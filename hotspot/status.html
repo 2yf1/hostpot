@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="theme-color" content="#070d19" />
+    <title data-cfg="status.title">حالة الاتصال</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script>
+      /* Advertisement */
+      $(if advert-pending == 'yes')
+      var popup = '';
+
+      function focusAdvert() {
+          if (popup && !popup.closed && popup.focus) {
+              popup.focus();
+          }
+      }
+
+      function openAdvert() {
+          popup = window.open(
+              '$(link-advert)',
+              'hotspot_advert',
+              ''
+          );
+
+          setTimeout(focusAdvert, 1000);
+      }
+
+      window.addEventListener('load', openAdvert);
+      $(endif)
+
+      window.name = 'hotspot_status';
+
+      var restCfg = window.HOTSPOT_CONFIG && window.HOTSPOT_CONFIG.status && window.HOTSPOT_CONFIG.status.rest ? window.HOTSPOT_CONFIG.status.rest : {};
+      var restPageUrl = typeof restCfg.link === 'string' && restCfg.link ? restCfg.link : 'http://10.10.10.10';
+      var restSeconds = Number(restCfg.seconds) > 0 ? Number(restCfg.seconds) : 30;
+      var restAutoRedirect = restCfg.autoRedirect !== false;
+      var restTimer = null;
+
+      function goToRestPage() {
+          if (restTimer) {
+              clearInterval(restTimer);
+              restTimer = null;
+          }
+          if (restPageUrl) {
+              window.location.replace(restPageUrl);
+          }
+      }
+
+      function startRestCountdown() {
+          var bar = document.getElementById('restCountdownBar');
+          var value = document.getElementById('restCountdownValue');
+          if (!bar || !value) return;
+
+          var restEnabled = restCfg.enabled !== false;
+          var showButton = restCfg.showButton !== false;
+          if (!restEnabled) {
+              bar.classList.add('hidden');
+              return;
+          }
+
+          var labelButton = document.querySelector('.status-rest-button');
+          if (labelButton && !showButton) {
+              labelButton.classList.add('hidden');
+          }
+
+          var remaining = restSeconds;
+          value.textContent = String(remaining);
+          if (restAutoRedirect) {
+              bar.classList.remove('hidden');
+          } else {
+              bar.classList.add('hidden');
+          }
+
+          if (!restAutoRedirect) return;
+
+          restTimer = setInterval(function () {
+              remaining -= 1;
+              if (remaining <= 0) {
+                  clearInterval(restTimer);
+                  restTimer = null;
+                  if (restPageUrl) {
+                      window.location.replace(restPageUrl);
+                  }
+                  return;
+              }
+              value.textContent = String(remaining);
+          }, 1000);
+      }
+
+      /* Logout */
+      function openLogout() {
+          // الخروج الحقيقي من الجلسة ثم فتح صفحة login بدون تمرير username القديم
+          window.location.replace('$(link-logout)?dst=$(link-login)');
+          return false;
+      }
+
+      window.addEventListener('load', function () {
+          startRestCountdown();
+      });
+    </script>
+  </head>
+  <body class="status-page">
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <div
+      id="restCountdownBar"
+      class="rest-countdown hidden"
+      data-vis="status.rest"
+      aria-live="polite"
+    >
+      <span class="rest-countdown-label" data-cfg="status.rest.label"
+        >الدخول للاستراحة</span
+      >
+      <span class="rest-countdown-text" data-cfg="status.rest.countdownText"
+        >سيتم توجيهك تلقائياً خلال</span
+      >
+      <strong id="restCountdownValue">30</strong>
+      <span class="rest-countdown-unit" data-cfg="status.rest.unitText">ث</span>
+    </div>
+
+    <main class="status-container">
+      <section class="status-card anim-target">
+        <!-- الهوية -->
+        <header class="status-header" data-vis="status.brand">
+          <div class="status-logo">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="status-brand">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="status.subtitle">متابعة الجلسة والاستخدام</p>
+          </div>
+        </header>
+
+        <!-- نجاح الاتصال -->
+        <div class="status-success" data-vis="status.success">
+          <span class="status-success-icon" aria-hidden="true">✓</span>
+          <div>
+            <strong data-cfg="status.successTitle"
+              >تم تسجيل الدخول بنجاح</strong
+            >
+            <p data-cfg="status.successText">اتصالك بالإنترنت نشط الآن</p>
+          </div>
+        </div>
+
+        <!-- التحية -->
+        <div class="status-greeting" data-vis="status.greeting">
+          $(if login-by == 'trial')
+          <h2 data-cfg="status.greetingTrial">مرحباً بك</h2>
+          $(elif login-by != 'mac')
+          <h2>
+            <span data-cfg="status.greetingUserPrefix">مرحباً بك،</span>
+            $(username)
+          </h2>
+          $(endif)
+        </div>
+
+        <!-- الإعلانات: داخل البطاقة الرئيسية -->
+        <section class="ads-section" data-vis="status.ads" aria-label="إعلانات">
+          <div class="ads-carousel" data-ads-page="status">
+            <div class="ads-viewport">
+              <div class="ads-track"></div>
+            </div>
+            <div
+              class="ad-dots"
+              role="tablist"
+              aria-label="التنقل بين الإعلانات"
+            ></div>
+          </div>
+        </section>
+
+        <!-- تفاصيل الجلسة -->
+        <div class="status-details" data-vis="status.details">
+          <div class="status-section-title">
+            <span class="status-section-icon" aria-hidden="true">▤</span>
+            <h3 data-cfg="status.detailsTitle">بيانات الكرت</h3>
+          </div>
+
+          <div class="detail-list">
+            <!-- هوية الجلسة -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="username"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">👤</span>
+                <span data-cfg="status.labels.username" data-detail-label
+                  >اسم المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(username)</strong>
+            </div>
+
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="ip"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">🌐</span>
+                <span data-cfg="status.labels.ip" data-detail-label
+                  >عنوان IP</span
+                >
+              </span>
+              <strong dir="ltr">$(ip)</strong>
+            </div>
+
+            <!-- مدة الاتصال -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="uptime"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">◷</span>
+                <span data-cfg="status.labels.uptime" data-detail-label
+                  >الوقت المستخدم</span
+                >
+              </span>
+              <strong dir="ltr" data-format="duration">$(uptime)</strong>
+            </div>
+
+            $(if session-time-left)
+            <!-- الوقت المتبقي -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="remaining"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⌛</span>
+                <span data-cfg="status.labels.remaining" data-detail-label
+                  >الوقت المتبقي</span
+                >
+              </span>
+              <strong
+                dir="ltr"
+                data-format="human"
+                data-secs="$(session-time-left-secs)"
+                >$(session-time-left)</strong
+              >
+            </div>
+            $(endif)
+
+            <!-- البيانات المستلمة (تنزيل) -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="download"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⬇</span>
+                <span data-cfg="status.labels.download" data-detail-label
+                  >التحميل المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(bytes-out-nice)</strong>
+            </div>
+
+            <!-- البيانات المرسلة (رفع) -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="upload"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⬆</span>
+                <span data-cfg="status.labels.upload" data-detail-label
+                  >الرفع المستخدم</span
+                >
+              </span>
+              <strong dir="ltr">$(bytes-in-nice)</strong>
+            </div>
+
+            $(if remain-bytes-total)
+            <!-- الرصيد المتبقي -->
+            <div
+              class="status-info-row status-info-row--gold"
+              data-detail-group="status"
+              data-detail-key="balance"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">◈</span>
+                <span data-cfg="status.labels.balance" data-detail-label
+                  >الرصيد المتبقي</span
+                >
+              </span>
+              <strong dir="ltr">$(remain-bytes-total-nice)</strong>
+            </div>
+            $(endif)
+
+            <!-- السرعة الحالية -->
+            <div
+              class="status-info-row"
+              data-detail-group="status"
+              data-detail-key="currentSpeed"
+            >
+              <span class="status-info-label">
+                <span class="status-info-icon" aria-hidden="true">⇅</span>
+                <span data-cfg="status.labels.currentSpeed" data-detail-label
+                  >السرعة الحالية</span
+                >
+              </span>
+              <span class="status-info-value">
+                <strong id="currentSpeedValue" dir="ltr">—</strong>
+                <small id="currentSpeedHint">تُقاس من المتصفح</small>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- تغيير السرعة -->
+        $(if login-by-mac != 'yes')
+        <div class="speed-change-panel" data-vis="status.speed">
+          <div class="speed-change-panel-info">
+            <strong data-cfg="status.speedChange.title"
+              >تغيير سرعة الاتصال</strong
+            >
+            <span data-cfg="status.speedChange.note"
+              >يتطلب وجود ملف تعريف مطابق لمعرّف السرعة في الراوتر.</span
+            >
+          </div>
+          <button type="button" onclick="openStatusSpeedModal()">
+            <span data-cfg="status.speedChange.buttonText">تغيير السرعة</span>
+          </button>
+        </div>
+        $(endif)
+
+        <!-- تسجيل الخروج -->
+        <div class="status-actions" data-vis="status.logout">
+          $(if login-by-mac != 'yes')
+          <button
+            type="button"
+            class="status-rest-button"
+            data-cfg="status.rest.buttonText"
+            data-vis="status.rest"
+            onclick="goToRestPage()"
+          >
+            <span aria-hidden="true">↗</span>
+            <span>الدخول للاستراحة</span>
+          </button>
+
+          <form
+            action="$(link-logout)?dst=$(link-login)"
+            name="logout"
+            onsubmit="return openLogout();"
+          >
+            <button type="submit" class="status-logout-button">
+              <span aria-hidden="true">↪</span>
+              <span data-cfg="status.logoutText">تسجيل الخروج</span>
+            </button>
+          </form>
+          $(endif)
+        </div>
+
+        <footer class="status-footer" data-vis="status.footer">
+          <strong data-cfg="brand.name">شبكة الإنترنت</strong>
+          <p data-cfg="status.footer.text">نتمنى لكم وقتاً ممتعاً</p>
+        </footer>
+      </section>
+
+      <div
+        class="copyright"
+        data-cfg="brand.copyright"
+        data-vis="status.footer"
+      >
+        فكر سوفت © 2026 — جميع الحقوق محفوظة
+      </div>
+    </main>
+
+    <!-- نافذة تغيير السرعة -->
+    <div
+      id="statusSpeedModal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="statusSpeedModalTitle"
+    >
+      <div class="modal-card speed-card">
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeStatusSpeedModal()"
+          aria-label="إغلاق"
+        >
+          ×
+        </button>
+
+        <div class="speed-modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 19a8 8 0 1 1 16 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M12 19l4.5-5.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <h2 id="statusSpeedModalTitle" data-cfg="status.speedChange.title">
+          تغيير سرعة الاتصال
+        </h2>
+        <p data-cfg="status.speedChange.subtitle">
+          سيتم إنهاء الجلسة وإعادة تسجيل الدخول لتطبيق السرعة المختارة.
+        </p>
+
+        <div class="speed-modal-current">
+          <span data-cfg="status.speedChange.currentLabel"
+            >السرعة المختارة</span
+          >
+          <strong id="statusSpeedCurrent">—</strong>
+        </div>
+
+        <div class="modal-options" id="statusSpeedOptions">
+          <button
+            type="button"
+            class="speed-option"
+            data-speed="normal"
+            data-rate="256K/1M"
+            onclick="selectStatusSpeed('normal')"
+          >
+            <span class="speed-option-name">السرعة العادية ⭐</span>
+            <span class="speed-option-rate" dir="ltr">256K/1M</span>
+          </button>
+        </div>
+
+        <p class="speed-modal-note" data-cfg="status.speedChange.note">
+          يتطلب وجود ملف تعريف مطابق لمعرّف السرعة في الراوتر.
+        </p>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="modal-action modal-action--primary"
+            onclick="applySpeedChange()"
+          >
+            <span data-cfg="status.speedChange.confirmText"
+              >تطبيق وإعادة الدخول</span
+            >
+          </button>
+          <button
+            type="button"
+            class="modal-action"
+            onclick="closeStatusSpeedModal()"
+          >
+            <span data-cfg="status.speedChange.cancelText">إلغاء</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var runtime = window.HotspotConfig || {};
+        var config = window.HOTSPOT_CONFIG || {};
+        var statusCfg = config.status || {};
+        var refreshCfg = statusCfg.refresh || {};
+
+        /* ---------- السرعة الحالية (من المتصفح فقط، بلا تقديرات مزيفة) ---------- */
+        function showCurrentSpeed() {
+          var value = document.getElementById("currentSpeedValue");
+          var hint = document.getElementById("currentSpeedHint");
+          if (!value || !hint) return;
+
+          var connection =
+            navigator.connection ||
+            navigator.mozConnection ||
+            navigator.webkitConnection;
+
+          if (
+            connection &&
+            typeof connection.downlink === "number" &&
+            connection.downlink > 0
+          ) {
+            value.textContent = connection.downlink + " Mbps";
+            hint.textContent = connection.effectiveType
+              ? "تقدير المتصفح — " + connection.effectiveType
+              : "تقدير المتصفح";
+          } else {
+            value.textContent = "—";
+            hint.textContent = "غير متاحة في هذا المتصفح";
+          }
+        }
+
+        showCurrentSpeed();
+
+        var connection =
+          navigator.connection ||
+          navigator.mozConnection ||
+          navigator.webkitConnection;
+        if (connection && connection.addEventListener) {
+          connection.addEventListener("change", showCurrentSpeed);
+        }
+
+        /* ---------- التحديث التلقائي ---------- */
+        var panel = document.getElementById("refreshPanel");
+        var toggle = document.getElementById("refreshToggle");
+        var countdownLabel = document.getElementById("refreshCountdownText");
+        var unavailable = document.getElementById("refreshUnavailable");
+        var seconds = panel ? parseInt(panel.getAttribute("data-secs"), 10) : 0;
+        var canRefresh = isFinite(seconds) && seconds > 0;
+        var autoEnabled = refreshCfg.enabled !== false;
+        var showToggle = refreshCfg.showToggle !== false;
+        var onText = refreshCfg.onText || "مفعّل";
+        var offText = refreshCfg.offText || "متوقف";
+        var remaining = canRefresh ? seconds : 0;
+        var timerId = null;
+        var isPreview =
+          window.top !== window.self ||
+          String(window.location.search).indexOf("preview") !== -1;
+
+        function readPreference() {
+          try {
+            var stored = localStorage.getItem("hotspot_auto_refresh");
+            if (stored === "0") return false;
+            if (stored === "1") return true;
+          } catch (error) {}
+          return true;
+        }
+
+        function writePreference(value) {
+          try {
+            localStorage.setItem("hotspot_auto_refresh", value ? "1" : "0");
+          } catch (error) {}
+        }
+
+        function renderRefreshState() {
+          if (panel && showToggle === false) {
+            panel.classList.add("hidden");
+          }
+          if (toggle) {
+            toggle.setAttribute(
+              "aria-checked",
+              remaining > 0 ? "true" : "false",
+            );
+            if (!showToggle) toggle.classList.add("hidden");
+          }
+          if (unavailable) {
+            unavailable.classList.toggle("hidden", canRefresh);
+          }
+          if (countdownLabel) {
+            if (!canRefresh) {
+              countdownLabel.classList.add("hidden");
+            } else {
+              countdownLabel.classList.remove("hidden");
+              countdownLabel.textContent =
+                remaining > 0
+                  ? (refreshCfg.countdownText || "إعادة التحديث بعد") +
+                    " " +
+                    formatClock(remaining)
+                  : offText;
+            }
+          }
+          if (toggle) {
+            toggle.setAttribute(
+              "aria-label",
+              (refreshCfg.label || "التحديث التلقائي") +
+                " — " +
+                (remaining > 0 ? onText : offText),
+            );
+          }
+        }
+
+        function formatClock(total) {
+          var value = Math.max(0, Math.floor(total));
+          var minutes = Math.floor(value / 60);
+          var secs = value % 60;
+          return (
+            (minutes < 10 ? "0" + minutes : minutes) +
+            ":" +
+            (secs < 10 ? "0" + secs : secs)
+          );
+        }
+
+        function stopTimer() {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+        }
+
+        function startTimer() {
+          stopTimer();
+          if (!canRefresh || remaining <= 0) return;
+          timerId = setInterval(function () {
+            if (document.hidden) return;
+            remaining -= 1;
+            if (remaining <= 0) {
+              stopTimer();
+              if (isPreview) {
+                remaining = seconds;
+                renderRefreshState();
+                startTimer();
+                return;
+              }
+              window.location.reload();
+              return;
+            }
+            renderRefreshState();
+          }, 1000);
+        }
+
+        function setAutoRefresh(enabled, persist) {
+          remaining = enabled && canRefresh ? seconds : 0;
+          if (persist) writePreference(enabled);
+          renderRefreshState();
+          if (enabled && canRefresh) {
+            startTimer();
+          } else {
+            stopTimer();
+          }
+        }
+
+        if (panel) {
+          var preferred = readPreference();
+          setAutoRefresh(autoEnabled && preferred, false);
+          if (toggle) {
+            toggle.addEventListener("click", function () {
+              setAutoRefresh(remaining <= 0, true);
+            });
+          }
+          if (!showToggle) {
+            panel.classList.add("hidden");
+          }
+        }
+
+        /* ---------- تغيير السرعة ---------- */
+        function markActive(value) {
+          var box = document.getElementById("statusSpeedOptions");
+          if (!box) return;
+          var options = box.querySelectorAll(".speed-option");
+          var label = "";
+          for (var i = 0; i < options.length; i++) {
+            if (options[i].getAttribute("data-speed") === value) {
+              options[i].classList.add("active");
+              var name = options[i].querySelector(".speed-option-name");
+              label = name ? name.textContent : "";
+            } else {
+              options[i].classList.remove("active");
+            }
+          }
+          var current = document.getElementById("statusSpeedCurrent");
+          if (current && label) current.textContent = label;
+        }
+
+        window.selectStatusSpeed = function (value) {
+          markActive(String(value));
+        };
+
+        window.openStatusSpeedModal = function () {
+          var modal = document.getElementById("statusSpeedModal");
+          if (modal) modal.classList.remove("hidden");
+        };
+
+        window.closeStatusSpeedModal = function () {
+          var modal = document.getElementById("statusSpeedModal");
+          if (modal) modal.classList.add("hidden");
+        };
+
+        window.applySpeedChange = function () {
+          var box = document.getElementById("statusSpeedOptions");
+          var active = box ? box.querySelector(".speed-option.active") : null;
+          if (!active) {
+            window.closeStatusSpeedModal();
+            return;
+          }
+
+          var value = active.getAttribute("data-speed") || "";
+          if (runtime.saveSpeed) {
+            runtime.saveSpeed(value);
+          }
+
+          var username = "$(username)";
+          var loginUrl = "$(link-login)";
+          var separator = loginUrl.indexOf("?") === -1 ? "?" : "&";
+          var target =
+            loginUrl +
+            separator +
+            "action=current&username=" +
+            encodeURIComponent(username);
+
+          window.location.replace(
+            "$(link-logout)?dst=" + encodeURIComponent(target),
+          );
+        };
+
+        var statusSpeedModal = document.getElementById("statusSpeedModal");
+        if (statusSpeedModal) {
+          statusSpeedModal.addEventListener("click", function (event) {
+            if (event.target === this) window.closeStatusSpeedModal();
+          });
+        }
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") window.closeStatusSpeedModal();
+        });
+
+        var activeSpeed = runtime.getSavedSpeed ? runtime.getSavedSpeed() : "";
+        if (activeSpeed) markActive(activeSpeed);
+      })();
+    </script>
+  </body>
+</html>

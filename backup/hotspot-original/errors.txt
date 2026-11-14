@@ -1,0 +1,67 @@
+رسائل الأخطاء التي تظهر للمستخدم عند استخدام تسجيل الدخول HTTP/HTTPS.
+
+يمكن استخدام متغيرات MikroTik داخل الرسائل.
+
+internal-error
+
+internal-error = حدث خطأ داخلي ($(error-orig))
+
+config-error
+
+config-error = يوجد خطأ في إعدادات الشبكة ($(error-orig))
+
+not-logged-in
+
+not-logged-in = أنت غير مسجل الدخول (IP: $(ip))
+
+ippool-empty
+
+ippool-empty = تعذر تخصيص عنوان IP، لا توجد عناوين متاحة حالياً
+
+shutting-down
+
+shutting-down = خدمة الشبكة متوقفة مؤقتاً
+
+user-session-limit
+
+user-session-limit = تم الوصول إلى الحد الأقصى للجلسات المسموح بها للمستخدم $(username)
+
+license-session-limit
+
+license-session-limit = تم الوصول إلى الحد الأقصى للاتصالات ($(error-orig))
+
+wrong-mac-username
+
+wrong-mac-username = اسم المستخدم غير صالح ($(username))، عنوان MAC هذا لا يخص جهازك
+
+chap-missing
+
+chap-missing = لم يتم إرسال استجابة التحقق، يرجى المحاولة مرة أخرى والتأكد من تفعيل JavaScript
+
+invalid-username
+
+invalid-username = رقم الكرت غير صحيح
+
+invalid-mac
+
+invalid-mac = المستخدم $(username) غير مسموح له بتسجيل الدخول من هذا الجهاز
+
+uptime-limit
+
+uptime-limit = انتهت مدة الاستخدام المسموحة للكرت $(username)
+
+traffic-limit
+
+traffic-limit = انتهى حجم البيانات المسموح به للكرت $(username)
+
+radius-timeout
+
+radius-timeout = خادم المصادقة RADIUS لا يستجيب حالياً
+
+auth-in-progress
+
+auth-in-progress = طلب تسجيل الدخول قيد المعالجة، يرجى الانتظار والمحاولة لاحقاً
+
+radius-reply
+
+radius-reply = $(error-orig)

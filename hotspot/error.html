@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="theme-color" content="#070d19" />
+    <title data-cfg="error.title">خطأ في الاتصال</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="error-page">
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="error-container">
+      <section class="error-card anim-target">
+        <header class="status-header" data-vis="error.brand">
+          <div class="status-logo">
+            <svg
+              class="brand-glyph"
+              data-brand-glyph
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <img data-brand-logo alt="" hidden />
+          </div>
+          <div class="status-brand">
+            <h1 data-cfg="brand.name">شبكة الإنترنت</h1>
+            <p data-cfg="brand.subtitle">شبكة إنترنت سريعة وآمنة</p>
+          </div>
+        </header>
+
+        <div class="error-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 3 2.8 20h18.4L12 3Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12 9v5m0 3h.01"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <h1 data-cfg="error.heading">حدث خطأ أثناء الاتصال</h1>
+
+        <p class="error-description">
+          <span data-cfg="error.descriptionLine1"
+            >تعذر إكمال عملية تسجيل الدخول.</span
+          ><br />
+          <span data-cfg="error.descriptionLine2"
+            >يرجى مراجعة سبب الخطأ والمحاولة مرة أخرى.</span
+          >
+        </p>
+
+        <div class="error-message" role="alert">$(error)</div>
+
+        <a href="$(link-login)" class="back-button">
+          <span aria-hidden="true">←</span>
+          <span data-cfg="error.backText">العودة إلى تسجيل الدخول</span>
+        </a>
+
+        <div class="footer" data-cfg="brand.name">شبكة الإنترنت</div>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="hotspot-config.js"></script>
+  </body>
+</html>

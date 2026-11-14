@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>تم تسجيل الدخول</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <script>
+        function startClock() {
+            $(if popup == 'true')
+            window.open(
+                '$(link-status)',
+                'hotspot_status',
+                'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=290,height=200'
+            );
+            $(endif)
+
+            window.location.href = unescape('$(link-redirect-esc)');
+        }
+    </script>
+</head>
+<body class="redirect-page" onload="startClock()">
+
+    <main class="redirect-container">
+        <section class="redirect-card">
+
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                        d="m5 12 4.5 4.5L19 7"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </div>
+
+            <h1>تم تسجيل الدخول بنجاح</h1>
+
+            <p class="message">
+                مرحباً بك في شبكة واستراحة الشعيبي.<br>
+                جارٍ تحويلك إلى الصفحة المطلوبة...
+            </p>
+
+            <div class="loader" aria-label="جارٍ التحويل"></div>
+
+            <a href="$(link-redirect)" class="redirect-link">
+                إذا لم يتم تحويلك تلقائياً، اضغط هنا
+            </a>
+
+            <div class="footer">
+                نتمنى لك تصفحاً ممتعاً 🌟
+            </div>
+
+        </section>
+    </main>
+
+</body>
+</html>

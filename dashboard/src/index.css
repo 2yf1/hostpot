@@ -1,0 +1,629 @@
+@import "tailwindcss";
+
+/* خط Cairo مضمّن محلياً من قالب Hotspot — بلا أي CDN. */
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-arabic-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-latin-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-arabic-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-latin-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-arabic-700-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-latin-700-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-arabic-800-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../../hotspot/fonts/cairo-latin-800-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Cairo", Tahoma, Arial, "Segoe UI", sans-serif;
+
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+
+  --color-ink-700: #11243c;
+  --color-ink-800: #0b1628;
+  --color-ink-900: #08111f;
+  --color-ink-950: #050b14;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    background: #f2f7f9;
+    color: #1f2937;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: #cffafe;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+}
+
+.dashboard-shell {
+  direction: rtl;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+/* ألوان الوضع النهاري — خلفية ناعمة، أسطح بيضاء، وحدود باردة هادئة. */
+.dashboard-shell-light {
+  --dash-border: #e3eaf3;
+  --dash-grid-dot: #dbe4f0;
+  --dash-canvas: #f8fbfe;
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(
+      1100px 600px at 88% -12%,
+      rgba(34, 211, 238, 0.16) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      900px 520px at 4% 108%,
+      rgba(13, 148, 136, 0.12) 0%,
+      transparent 60%
+    ),
+    linear-gradient(180deg, #f9fbfe 0%, #eff4fa 100%);
+  background-attachment: fixed;
+  color: #10233b;
+}
+
+/* ألوان الوضع الليلي — نفس الهيكل بأسطح أعمق وحدود أوضح. */
+.dashboard-shell-dark {
+  --dash-border: rgba(148, 163, 184, 0.2);
+  --dash-grid-dot: rgba(148, 163, 184, 0.24);
+  --dash-canvas: #0a1524;
+  background-color: #090f1a;
+  background-image:
+    radial-gradient(
+      1000px 560px at 90% -10%,
+      rgba(34, 211, 238, 0.1) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 500px at 0% 110%,
+      rgba(13, 148, 136, 0.1) 0%,
+      transparent 60%
+    );
+  color: #e2e8f0;
+}
+
+html[data-dashboard-theme="dark"] body {
+  background: #090f1a;
+  color: #e2e8f0;
+}
+
+html[data-dashboard-theme="light"] body {
+  background: #f4f7fb;
+  color: #10233b;
+}
+
+/* الشريط الجانبي — داكن دائماً ليبقى التباين واضحاً في الوضعين. */
+.sidebar-panel {
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(34, 211, 238, 0.16) 0%,
+      transparent 55%
+    ),
+    linear-gradient(180deg, #0a1626 0%, #070f1b 100%);
+  border-inline-end: 1px solid rgba(148, 163, 184, 0.12);
+  color: #e2e8f0;
+}
+
+.sidebar-panel .scroll-area {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+.sidebar-panel .scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+}
+
+/* بطاقات وأسطح الوضع النهاري */
+.dashboard-shell-light .card {
+  border-color: var(--dash-border);
+  box-shadow:
+    0 1px 2px rgba(16, 35, 59, 0.04),
+    0 18px 40px -30px rgba(16, 35, 59, 0.45);
+}
+
+.dashboard-shell-light .card-heading,
+.dashboard-shell-light .card-body {
+  border-color: #edf2f8;
+}
+
+.dashboard-shell-light .topbar {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: #e4ebf4;
+  box-shadow: 0 8px 24px -22px rgba(16, 35, 59, 0.5);
+  backdrop-filter: blur(14px);
+}
+
+.dashboard-shell-light .app-footer {
+  background: transparent;
+  border-color: #e4ebf4;
+  color: #8a99ad;
+}
+
+.dashboard-shell-light .input,
+.dashboard-shell-light .textarea {
+  border-color: #e2e9f2;
+  color: #16283f;
+}
+
+.dashboard-shell-light .input::placeholder,
+.dashboard-shell-light .textarea::placeholder {
+  color: #9aa8bb;
+}
+
+.dashboard-shell-light .btn-ghost {
+  background: #ffffff;
+  border-color: #e2e9f2;
+  color: #46586f;
+}
+.dashboard-shell-light .btn-ghost:hover {
+  background: #f6f9fd;
+  color: #10233b;
+}
+
+.dashboard-shell-light .icon-button {
+  background: #ffffff;
+  border-color: #e2e9f2;
+  color: #64748b;
+}
+.dashboard-shell-light .icon-button:hover {
+  background: #f6f9fd;
+  color: #10233b;
+}
+
+.dashboard-shell-light .btn-soft {
+  background: #ecfeff;
+  border-color: #c9f5fc;
+  color: #0e7490;
+}
+.dashboard-shell-light .btn-soft:hover {
+  background: #dffbfe;
+}
+
+.dashboard-shell-light .switch {
+  background: #dfe7f1;
+}
+.dashboard-shell-light .switch-on {
+  background: #0891b2;
+}
+
+.dashboard-shell-light .field-hint {
+  color: #8a99ad;
+}
+
+.dashboard-shell-light .table-head {
+  color: #8a99ad;
+}
+
+/* الوضع الليلي — استبدال ألوان النص والحدود مع الحفاظ على ألوان الشارات. */
+.dashboard-shell-dark .card {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: var(--dash-border);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+}
+
+.dashboard-shell-dark .card-heading,
+.dashboard-shell-dark .card-body {
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+.dashboard-shell-dark .input,
+.dashboard-shell-dark .textarea,
+.dashboard-shell-dark .btn-ghost,
+.dashboard-shell-dark .icon-button {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+.dashboard-shell-dark .bg-white,
+.dashboard-shell-dark .bg-slate-50,
+.dashboard-shell-dark .bg-slate-50\/60,
+.dashboard-shell-dark .bg-slate-100,
+.dashboard-shell-dark .bg-slate-200 {
+  background-color: rgba(15, 23, 42, 0.82) !important;
+}
+
+.dashboard-shell-dark .bg-brand-50 {
+  background-color: rgba(34, 211, 238, 0.12) !important;
+}
+.dashboard-shell-dark .bg-brand-50\/60 {
+  background-color: rgba(34, 211, 238, 0.1) !important;
+}
+.dashboard-shell-dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+.dashboard-shell-dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+.dashboard-shell-dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+.dashboard-shell-dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.14) !important;
+}
+.dashboard-shell-dark .bg-teal-50 {
+  background-color: rgba(20, 184, 166, 0.14) !important;
+}
+.dashboard-shell-dark .bg-slate-50\/70 {
+  background-color: rgba(15, 23, 42, 0.82) !important;
+}
+
+/* أزرار بيضاء مقصودة داخل البطاقة الداكنة (مثل «تصدير الحزمة») تبقى بيضاء. */
+.dashboard-shell-dark .bg-ink-900 .bg-white {
+  background-color: #ffffff !important;
+  color: #08111f !important;
+}
+
+.dashboard-shell-dark .border-white,
+.dashboard-shell-dark .border-slate-100,
+.dashboard-shell-dark .border-slate-200,
+.dashboard-shell-dark .border-slate-200\/80,
+.dashboard-shell-dark .border-slate-300 {
+  border-color: var(--dash-border) !important;
+}
+
+.dashboard-shell-dark .text-slate-900,
+.dashboard-shell-dark .text-slate-800,
+.dashboard-shell-dark .text-slate-700,
+.dashboard-shell-dark .field-label {
+  color: #e8f0fb !important;
+}
+
+.dashboard-shell-dark .text-slate-600,
+.dashboard-shell-dark .text-slate-500 {
+  color: #aebed1 !important;
+}
+
+.dashboard-shell-dark .text-slate-400,
+.dashboard-shell-dark .text-slate-300,
+.dashboard-shell-dark .field-hint,
+.dashboard-shell-dark .table-head {
+  color: #8b9cb2 !important;
+}
+
+.dashboard-shell-dark .text-black,
+.dashboard-shell-dark .text-slate-950 {
+  color: #f8fafc !important;
+}
+
+/* ألوان الشارات الدلالية تبقى واضحة على الأسطح الداكنة. */
+.dashboard-shell-dark .text-brand-700,
+.dashboard-shell-dark .text-brand-600 {
+  color: #67e8f9 !important;
+}
+.dashboard-shell-dark .text-amber-700,
+.dashboard-shell-dark .text-amber-600 {
+  color: #fcd34d !important;
+}
+.dashboard-shell-dark .text-emerald-700,
+.dashboard-shell-dark .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+.dashboard-shell-dark .text-teal-600 {
+  color: #5eead4 !important;
+}
+.dashboard-shell-dark .text-sky-600 {
+  color: #7dd3fc !important;
+}
+.dashboard-shell-dark .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+.dashboard-shell-dark .text-red-600 {
+  color: #fda4af !important;
+}
+
+.dashboard-shell-dark .btn-soft {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: rgba(103, 232, 249, 0.2);
+  color: #67e8f9;
+}
+
+.dashboard-shell-dark .nav-link {
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.dashboard-shell-dark .nav-link.nav-link-active,
+.dashboard-shell-dark .nav-link.nav-link-active:hover {
+  color: #ffffff;
+}
+
+.dashboard-shell-dark .topbar {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.dashboard-shell-dark .app-footer {
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #8b9cb2;
+}
+
+/* لوحة المعاينة */
+.preview-canvas {
+  background-color: var(--dash-canvas, #f8fbfe);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--dash-grid-dot, #dbe4f0) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+  }
+
+  .card-heading {
+    @apply flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4;
+  }
+
+  .card-body {
+    @apply space-y-4 p-5;
+  }
+
+  .field-label {
+    @apply mb-1.5 flex items-center justify-between gap-2 text-[13px] font-bold text-slate-700;
+  }
+
+  .field-hint {
+    @apply mt-1 text-[11px] leading-5 text-slate-400;
+  }
+
+  .input {
+    @apply h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-[13px] text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50;
+  }
+
+  .textarea {
+    @apply min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] leading-6 text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-brand-400 focus:ring-4 focus:ring-brand-100;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-soft,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-bold transition select-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-[0_6px_16px_rgba(8,145,178,0.30)] hover:bg-brand-700 active:scale-[0.98];
+  }
+
+  .btn-soft {
+    @apply border border-brand-100 bg-brand-50 text-brand-700 hover:bg-brand-100;
+  }
+
+  .btn-ghost {
+    @apply border border-slate-200 bg-white text-slate-600 hover:bg-slate-50;
+  }
+
+  .btn-danger {
+    @apply border border-red-100 bg-red-50 text-red-600 hover:bg-red-100;
+  }
+
+  .icon-button {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-300/85 transition hover:bg-white/5 hover:text-white;
+  }
+
+  .nav-link-active {
+    @apply text-white shadow-[0_8px_20px_rgba(8,145,178,0.38)] hover:text-white;
+    background-image: linear-gradient(135deg, #06b6d4 0%, #0d9488 100%);
+  }
+
+  .switch {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-0 bg-slate-200 transition focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+
+  .switch-on {
+    @apply bg-brand-600;
+  }
+
+  .switch-knob {
+    @apply pointer-events-none absolute top-0.5 start-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform;
+  }
+
+  .switch-knob-on {
+    @apply translate-x-5 rtl:-translate-x-5;
+  }
+
+  .swatch {
+    @apply h-11 w-12 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-transparent p-1;
+  }
+
+  .table-head {
+    @apply text-[11px] font-bold text-slate-400;
+  }
+}
+
+/* شرائط تمرير أنيقة للقوائم الطويلة */
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.scroll-area::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+/* منع وميض الإطار أثناء تغيير حجم المعاينة */
+.preview-frame {
+  transition: width 0.25s ease;
+}
+
+/* معاينة الحركات داخل لوحة التحكم — تعكس تأثيرات قالب Hotspot */
+@keyframes demo-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes demo-slide {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes demo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes demo-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(34, 211, 238, 0);
+  }
+}
+
+.demo-anim {
+  animation-duration: 650ms;
+  animation-fill-mode: both;
+}
+.demo-fade {
+  animation-name: demo-fade;
+}
+.demo-slide {
+  animation-name: demo-slide;
+}
+.demo-float {
+  animation-name: demo-float;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.demo-glow {
+  animation-name: demo-glow;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-anim {
+    animation: none !important;
+  }
+}
