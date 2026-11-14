@@ -117,7 +117,7 @@ npm run dev       # تطوير على http://localhost:5173 (يوفّر /api/sta
 npm run typecheck # tsc --noEmit
 npm run build     # typecheck + بناء إلى dist/ بمسار base: "./"
 npm start         # تقديم dist + /api/state على http://127.0.0.1:4173
-npm run preview   # معاينة البناء الإنتاجي (قد لا توفّر واجهة الحفظ)
+npm run preview   # معاينة البناء الإنتاجي (توفّر واجهة الحفظ أيضاً)
 ```
 
 `npm run dev` و`npm start` يستخدمان المنفذ 5173 و4173 على الترتيب، ويمكن تغيير منفذ الإنتاج بمتغير `PORT`. لا تشغّل نسختين من اللوحة على منفذين مختلفين في الوقت نفسه: كلتاهما تكتب في `dashboard/data/templates.json` نفسه وستتغلب إحداهما على الأخرى.

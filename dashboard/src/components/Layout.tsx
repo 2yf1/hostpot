@@ -165,7 +165,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <p className="text-[10px] leading-5 text-slate-500">
           {storageMode === "file"
             ? "القوالب تُحفظ تلقائياً في ملف على جهازك: dashboard/data/templates.json"
-            : "حفظ الملف غير متاح — شغّل اللوحة عبر npm run dev."}
+            : "حفظ الملف غير متاح — شغّل اللوحة عبر npm run dev أو npm start."}
         </p>
       </div>
     </div>

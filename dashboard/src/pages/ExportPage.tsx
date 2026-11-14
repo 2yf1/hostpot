@@ -154,6 +154,10 @@ export function ExportPage() {
                 <code dir="ltr" className="font-mono">
                   npm run dev
                 </code>{" "}
+                أو{" "}
+                <code dir="ltr" className="font-mono">
+                  npm start
+                </code>{" "}
                 ثم أعد تحميل الصفحة. سيعمل التنزيل للعميل في كل الأحوال.
               </p>
             </div>

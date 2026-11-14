@@ -407,6 +407,10 @@ export function TemplatesPage() {
               <code dir="ltr" className="font-mono">
                 npm run dev
               </code>{" "}
+              أو{" "}
+              <code dir="ltr" className="font-mono">
+                npm start
+              </code>{" "}
               ثم أعد تحميل الصفحة.
             </p>
           </div>

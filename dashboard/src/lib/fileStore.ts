@@ -35,7 +35,7 @@ export async function readStateFile(): Promise<FileReadResult> {
       return {
         status: "unavailable",
         message:
-          "خادم حفظ القوالب غير متاح. شغّل اللوحة عبر npm run dev لتفعيل الحفظ في الملف.",
+          "خادم حفظ القوالب غير متاح. شغّل اللوحة عبر npm run dev أو npm start لتفعيل الحفظ في الملف.",
       };
     }
 
@@ -68,7 +68,7 @@ export async function readStateFile(): Promise<FileReadResult> {
     return {
       status: "unavailable",
       message:
-        "تعذر الاتصال بخادم حفظ القوالب. شغّل اللوحة عبر npm run dev لتفعيل الحفظ في الملف.",
+        "تعذر الاتصال بخادم حفظ القوالب. شغّل اللوحة عبر npm run dev أو npm start لتفعيل الحفظ في الملف.",
     };
   }
 }

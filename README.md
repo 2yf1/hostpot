@@ -66,10 +66,10 @@ npm run dev
 npm run typecheck   # فحص TypeScript دون إخراج
 npm run build       # فحص + بناء إنتاجي إلى dashboard/dist
 npm start           # تشغيل البناء الإنتاجي مع خادم الحفظ على المنفذ 4173
-npm run preview     # معاينة البناء الإنتاجي دون واجهة الحفظ
+npm run preview     # معاينة البناء الإنتاجي (توفّر واجهة الحفظ أيضاً)
 ```
 
-> `npm run preview` لا يوفّر واجهة `/api/state` دائماً. استخدم `npm run dev` أو `npm start` إن أردت حفظ القوالب في الملف.
+> `npm run dev` و`npm run preview` و`npm start` توفّر جميعها واجهة `/api/state`. إن فُتحت اللوحة كملفات ثابتة بلا خادم Node، يظهر تنبيه بأن حفظ الملف غير متاح.
 
 مجلد `dashboard/dist/` وملف `dashboard/data/templates.json` **مولّدان ولا يُرفعان إلى Git**. أعد بناء `dist` عند الحاجة بـ `npm run build`.
 
